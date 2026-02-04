@@ -1,0 +1,201 @@
+{
+  "entities": [
+    {
+      "name": "montant",
+      "type": "number",
+      "patterns": [
+        "\\d+(?:\\s?\\d{3})*(?:[.,]\\d+)?\\s*(?:francs?|fcfa|f|cfa|xof|€|euros?|dollars?|\\$)",
+        "\\d+(?:\\s?\\d{3})*(?:[.,]\\d+)?",
+        "\\d+k",
+        "\\d+m"
+      ],
+      "examples": [
+        "50000 francs",
+        "100000 FCFA",
+        "1 000 000 F",
+        "2500.50 XOF",
+        "50k",
+        "1.5m",
+        "1000 euros",
+        "500€",
+        "100$"
+      ],
+      "description": "Détecte les montants avec ou sans devise (FCFA, francs, euros, dollars, notations abrégées)"
+    },
+    {
+      "name": "numero_compte",
+      "type": "string",
+      "patterns": [
+        "(?:compte|iban|rib)\\s*([A-Z]{2}\\d{2}[A-Z0-9]{10,30})",
+        "(?:compte|numero|n°|no)\\s*(\\d{10,20})",
+        "(?:vers le compte|au compte|sur le compte)\\s*(\\d{10,20})",
+        "(?:compte|iban)\\s*:?\\s*([A-Z0-9\\s-]{15,34})"
+      ],
+      "examples": [
+        "BF12345678901234567890",
+        "compte 1234567890",
+        "IBAN BF76 1234 5678 9012 3456",
+        "vers le compte 9876543210",
+        "n° 1234567890",
+        "RIB 12345 67890 12345"
+      ],
+      "description": "Détecte les numéros de compte, IBAN, RIB avec différentes formulations"
+    },
+    {
+      "name": "numero_carte",
+      "type": "string",
+      "patterns": [
+        "(?:carte|cb|visa|mastercard)?\\s*(\\d{4}[\\s-]?\\d{4}[\\s-]?\\d{4}[\\s-]?\\d{4})",
+        "(?:se\\s+terminant\\s+par|finissant\\s+par|qui\\s+finit\\s+par)\\s*(\\d{4})",
+        "(?:les\\s+)?(?:4\\s+derniers\\s+chiffres?|derniers?\\s+chiffres?)\\s*:?\\s*(\\d{4})",
+        "(?:carte|cb)\\s*\\*+\\s*(\\d{4})"
+      ],
+      "examples": [
+        "1234 5678 9012 3456",
+        "1234-5678-9012-3456",
+        "se terminant par 1234",
+        "les 4 derniers chiffres 5678",
+        "carte ****1234",
+        "CB 1234 5678 9012 3456"
+      ],
+      "description": "Détecte les numéros de carte bancaire complets ou partiels (4 derniers chiffres)"
+    },
+    {
+      "name": "date",
+      "type": "date",
+      "patterns": [
+        "\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}",
+        "\\d{4}-\\d{2}-\\d{2}",
+        "aujourd'?hui",
+        "hier",
+        "avant[-\\s]?hier",
+        "demain",
+        "après[-\\s]?demain",
+        "ce\\s+(?:matin|soir|jour)",
+        "cette\\s+(?:semaine|nuit)",
+        "(?:la|le)\\s+semaine\\s+(?:dernière|passée|prochaine)",
+        "(?:le|ce)\\s+mois\\s+(?:dernier|passé|prochain)",
+        "(?:l'|cette)\\s+année\\s+(?:dernière|passée|prochaine)",
+        "depuis\\s+(?:\\d+)\\s+(?:jour|semaine|mois|an)s?",
+        "il\\s+y\\s+a\\s+(?:\\d+)\\s+(?:jour|semaine|mois|an)s?",
+        "dans\\s+(?:\\d+)\\s+(?:jour|semaine|mois|an)s?",
+        "(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche)\\s+(?:dernier|prochain)?",
+        "(?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\\s+\\d{4}"
+      ],
+      "examples": [
+        "01/01/2024",
+        "2024-12-03",
+        "aujourd'hui",
+        "hier",
+        "avant-hier",
+        "demain",
+        "la semaine dernière",
+        "le mois dernier",
+        "depuis 7 jours",
+        "il y a 2 semaines",
+        "dans 3 jours",
+        "lundi dernier",
+        "vendredi prochain",
+        "décembre 2024"
+      ],
+      "description": "Détecte les dates sous différents formats (absolues, relatives, nommées)"
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "patterns": [
+        "([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})",
+        "(?:email|mail|courriel)\\s*:?\\s*([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})"
+      ],
+      "examples": [
+        "user@example.com",
+        "jean.dupont@banque.bf",
+        "email: contact@service.com"
+      ],
+      "description": "Détecte les adresses email"
+    },
+    {
+      "name": "telephone",
+      "type": "string",
+      "patterns": [
+        "(\\+?226\\s?\\d{2}\\s?\\d{2}\\s?\\d{2}\\s?\\d{2})",
+        "(\\+?[0-9]{1,3}[\\s.-]?\\(?\\d{2,3}\\)?[\\s.-]?\\d{2,3}[\\s.-]?\\d{2,3}[\\s.-]?\\d{2,3})",
+        "(?:tel|téléphone|phone|mobile|portable)\\s*:?\\s*(\\+?[0-9]{1,3}[\\s.-]?\\d{2,3}[\\s.-]?\\d{2,3}[\\s.-]?\\d{2,3}[\\s.-]?\\d{2,3})"
+      ],
+      "examples": [
+        "+226 70 12 34 56",
+        "70 12 34 56",
+        "tel: +226 70123456",
+        "+33 6 12 34 56 78",
+        "06-12-34-56-78"
+      ],
+      "description": "Détecte les numéros de téléphone (Burkina Faso et internationaux)"
+    },
+    {
+      "name": "beneficiaire",
+      "type": "string",
+      "patterns": [
+        "(?:à|pour|vers|au nom de|bénéficiaire)\\s+([A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ][a-zàâäéèêëïîôöùûüÿç]+(?:\\s+[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ][a-zàâäéèêëïîôöùûüÿç]+)*)",
+        "(?:monsieur|madame|m\\.|mme)\\s+([A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ][a-zàâäéèêëïîôöùûüÿç]+(?:\\s+[A-ZÀÂÄÉÈÊËÏÎÔÖÙÛÜŸÇ][a-zàâäéèêëïîôöùûüÿç]+)*)"
+      ],
+      "examples": [
+        "à Jean Dupont",
+        "pour Marie Martin",
+        "vers Paul Ouédraogo",
+        "au nom de Sophie Traoré",
+        "Monsieur Kouassi",
+        "Madame Sanogo"
+      ],
+      "description": "Détecte les noms de bénéficiaires pour les virements"
+    },
+    {
+      "name": "periode",
+      "type": "string",
+      "patterns": [
+        "(?:du|depuis|à partir du)\\s+(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})\\s+(?:au|jusqu'au|jusqu'à)\\s+(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})",
+        "(?:en|du mois de|mois d[e'])\\s+(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)\\s*(\\d{4})?",
+        "(?:semaine|sem\\.)\\s+(\\d{1,2})",
+        "(?:trimestre|trim\\.)\\s+([1-4])",
+        "(?:année|an)\\s+(\\d{4})"
+      ],
+      "examples": [
+        "du 01/01/2024 au 31/01/2024",
+        "en janvier 2024",
+        "mois de décembre",
+        "semaine 12",
+        "trimestre 2",
+        "année 2024"
+      ],
+      "description": "Détecte les périodes de temps pour les recherches d'historique"
+    },
+    {
+      "name": "type_transaction",
+      "type": "string",
+      "patterns": [
+        "(virement|transfert|paiement|prélèvement|retrait|dépôt|achat|débit|crédit)s?"
+      ],
+      "examples": [
+        "virements",
+        "paiements",
+        "retraits",
+        "achats",
+        "prélèvements"
+      ],
+      "description": "Détecte les types de transactions mentionnés"
+    },
+    {
+      "name": "montant_mot",
+      "type": "number",
+      "patterns": [
+        "((?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|mille|million)(?:\\s+(?:un|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingt|trente|quarante|cinquante|soixante|cent|mille|million))*)\\s*(?:francs?|fcfa|euros?|dollars?)"
+      ],
+      "examples": [
+        "cinquante mille francs",
+        "deux cent mille FCFA",
+        "un million de francs",
+        "cent euros"
+      ],
+      "description": "Détecte les montants écrits en lettres"
+    }
+  ]
+}

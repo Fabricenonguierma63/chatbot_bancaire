@@ -1,0 +1,425 @@
+/**
+ * Styles du Système de Feedback - Version avec Images
+ * feedback.css
+ */
+
+:root {
+    --feedback-primary: #2563eb;
+    --feedback-success: #10b981;
+    --feedback-warning: #f59e0b;
+    --feedback-error: #ef4444;
+    --feedback-text-dark: #1f2937;
+    --feedback-text-light: #6b7280;
+    --feedback-bg-light: #f9fafb;
+    --feedback-border: #e5e7eb;
+}
+
+/* ============================================
+   MODAL DE FEEDBACK
+   ============================================ */
+.feedback-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 10000;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.feedback-modal.active {
+    display: flex;
+    opacity: 1;
+}
+
+.feedback-content {
+    background: var(--bg-primary, white);
+    border-radius: 16px;
+    padding: 32px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================
+   HEADER
+   ============================================ */
+.feedback-header {
+    text-align: center;
+    margin-bottom: 28px;
+}
+
+.feedback-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--feedback-text-dark);
+    margin-bottom: 8px;
+}
+
+.feedback-subtitle {
+    color: var(--feedback-text-light);
+    font-size: 14px;
+}
+
+/* ============================================
+   FORMULAIRE
+   ============================================ */
+.feedback-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.rating-section {
+    margin-bottom: 8px;
+}
+
+.rating-label {
+    display: block;
+    font-weight: 600;
+    color: var(--feedback-text-dark);
+    margin-bottom: 12px;
+    font-size: 15px;
+}
+
+/* ============================================
+   IMAGE RATING (Remplace les emojis)
+   ============================================ */
+.image-rating {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.image-btn {
+    flex: 1;
+    padding: 12px 8px;
+    border: 2px solid var(--feedback-border);
+    border-radius: 12px;
+    background: var(--bg-primary, white);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.image-btn:hover {
+    border-color: var(--feedback-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+.image-btn.active {
+    border-color: var(--feedback-primary);
+    background: var(--primary-light, #eff6ff);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.rating-image {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+}
+
+.rating-label-text {
+    font-size: 11px;
+    color: var(--text-secondary, #666);
+    text-align: center;
+    line-height: 1.2;
+}
+
+/* ============================================
+   STAR RATING avec Images
+   ============================================ */
+.star-rating {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 0;
+}
+
+.star-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.2s;
+}
+
+.star-btn:hover {
+    transform: scale(1.1);
+}
+
+.star-btn:active {
+    transform: scale(0.95);
+}
+
+.star-image {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+}
+
+/* ============================================
+   FORM GROUPS
+   ============================================ */
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-label {
+    font-weight: 600;
+    color: var(--feedback-text-dark);
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+.form-textarea {
+    padding: 12px;
+    border: 2px solid var(--feedback-border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 80px;
+    transition: border-color 0.2s;
+    background: var(--bg-primary, white);
+    color: var(--text-primary);
+}
+
+.form-textarea:focus {
+    outline: none;
+    border-color: var(--feedback-primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+.form-textarea::placeholder {
+    color: var(--text-tertiary, #9ca3af);
+}
+
+/* ============================================
+   ACTIONS
+   ============================================ */
+.feedback-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.feedback-actions .btn {
+    flex: 1;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+    font-size: 14px;
+}
+
+.feedback-actions .btn-primary {
+    background: var(--feedback-primary);
+    color: white;
+}
+
+.feedback-actions .btn-primary:hover {
+    background: #1d4ed8;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+}
+
+.feedback-actions .btn-secondary {
+    background: var(--bg-secondary, #f3f4f6);
+    color: var(--feedback-text-dark);
+}
+
+.feedback-actions .btn-secondary:hover {
+    background: #e5e7eb;
+}
+
+/* ============================================
+   MESSAGE DE SUCCÈS
+   ============================================ */
+.success-message {
+    text-align: center;
+    padding: 40px 20px;
+}
+
+.success-icon-img {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 16px;
+    display: block;
+}
+
+.success-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--feedback-success);
+    margin-bottom: 8px;
+}
+
+.success-text {
+    color: var(--feedback-text-light);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+/* ============================================
+   QUICK FEEDBACK BUTTONS (THUMBS UP/DOWN)
+   ============================================ */
+.quick-feedback-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--feedback-border);
+}
+
+.quick-feedback-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--feedback-border);
+    border-radius: 6px;
+    background: var(--bg-primary, white);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.quick-feedback-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.quick-feedback-btn.thumbs-up:hover {
+    background: #d1fae5;
+    border-color: var(--feedback-success);
+}
+
+.quick-feedback-btn.thumbs-down:hover {
+    background: #fee2e2;
+    border-color: var(--feedback-error);
+}
+
+.quick-feedback-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.thumb-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+@media (max-width: 768px) {
+    .feedback-content {
+        padding: 24px;
+        width: 95%;
+        max-height: 90vh;
+    }
+
+    .feedback-title {
+        font-size: 20px;
+    }
+
+    .image-rating {
+        gap: 4px;
+    }
+
+    .image-btn {
+        padding: 8px 4px;
+    }
+
+    .rating-image {
+        width: 36px;
+        height: 36px;
+    }
+
+    .rating-label-text {
+        font-size: 9px;
+    }
+
+    .star-image {
+        width: 28px;
+        height: 28px;
+    }
+
+    .feedback-actions {
+        flex-direction: column;
+    }
+
+    .feedback-actions .btn {
+        width: 100%;
+    }
+}
+
+/* ============================================
+   THÈME SOMBRE
+   ============================================ */
+[data-theme="dark"] .feedback-modal {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+[data-theme="dark"] .feedback-content {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .feedback-title {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .rating-label,
+[data-theme="dark"] .form-label {
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .image-btn {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .image-btn:hover {
+    border-color: var(--primary-color);
+}
+
+[data-theme="dark"] .form-textarea {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+    color: var(--text-primary);
+}
+
+[data-theme="dark"] .quick-feedback-btn {
+    background: var(--bg-secondary);
+    border-color: var(--border-color);
+}

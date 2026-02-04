@@ -1,0 +1,19 @@
+{
+  "intent": "bloquer_carte",
+  "patterns": [
+    "Bloquer ma carte",
+    "Je veux bloquer ma carte",
+    "Bloquer ma carte bancaire",
+    "Comment bloquer ma carte",
+    "Désactiver ma carte",
+    "Suspendre ma carte",
+    "Mettre en opposition",
+    "Opposition carte",
+    "Carte perdue",
+    "Carte volée"
+  ],
+  "responses": [
+    "Je comprends que vous souhaitez bloquer votre carte. Pour votre sécurité, je vais vous mettre en relation avec un conseiller qui pourra effectuer cette opération immédiatement.",
+    "Pour bloquer votre carte rapidement, je vous transfère vers un conseiller disponible."
+  ]
+}

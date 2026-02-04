@@ -1,0 +1,58 @@
+{
+  "intention": "salutation",
+  "description": "Détecter les salutations et accueillir l'utilisateur",
+  "patterns": [
+    "bonjour",
+    "bonsoir",
+    "salut",
+    "coucou",
+    "hey",
+    "yo",
+    "cc",
+    "bjr",
+    "bsr",
+    "good morning",
+    "good afternoon",
+    "good evening",
+    "hello",
+    "hi",
+    "hi there",
+    "hey there",
+    "greetings",
+    "howdy",
+    "hola",
+    "salutations",
+    "bienvenue",
+    "je viens d'arriver",
+    "c'est moi",
+    "me voilà",
+    "présent"
+  ],
+  "exemples": [
+    "Bonjour !",
+    "Salut, comment ça va ?",
+    "Hello",
+    "Hi there!",
+    "Bonsoir monsieur",
+    "Hey, besoin d'aide",
+    "Yo, c'est urgent",
+    "Bjr je veux consulter mon solde",
+    "Good morning, I need help"
+  ],
+  "reponses": [
+    "Bonjour {prenom} ! Je suis votre assistant bancaire virtuel. Comment puis-je vous aider aujourd'hui ?",
+    "Bonjour ! Ravi de vous revoir. Que puis-je faire pour vous ?",
+    "Salut {prenom} ! Je suis là pour vous aider avec vos opérations bancaires.",
+    "Hello {prenom}! How can I assist you today with your banking needs?",
+    "Bonsoir ! Comment puis-je vous être utile ce soir ?"
+  ],
+  "contexte": {
+    "suivi": ["aide_generale", "consulter_solde", "historique_transactions"],
+    "priorite": 1
+  },
+  "meta": {
+    "categorie": "social",
+    "necessite_authentification": false,
+    "peut_transferer": false
+  }
+}

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Widget Feedback Chatbot - Version PNG</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --bg-light: #f9fafb;
+            --border-color: #e5e7eb;
+        }
+
+        /* Modal de feedback */
+        .feedback-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            backdrop-filter: blur(4px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feedback-modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .feedback-content {
+            background: var(--bg-primary, white);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback-header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .feedback-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+        }
+
+        .feedback-subtitle {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        /* Rating avec images PNG */
+        .rating-section {
+            margin-bottom: 24px;
+        }
+
+        .rating-label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 12px;
+            font-size: 15px;
+        }
+
+        .rating-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .rating-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-primary, white);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rating-btn:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .rating-btn.active {
+            border-color: var(--primary-color);
+            background: var(--primary-light, #eff6ff);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .rating-icon {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+        }
+
+        .rating-text {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        /* Star ratings avec images PNG */
+        .star-rating {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 0;
+        }
+
+        .star-btn {
+            width: 36px;
+            height: 36px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 0;
+            transition: transform 0.2s;
+        }
+
+        .star-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .star-btn:active {
+            transform: scale(0.95);
+        }
+
+        .star-icon {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        /* Formulaire */
+        .feedback-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-textarea {
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.2s;
+            background: var(--bg-primary, white);
+            color: var(--text-primary);
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        /* Boutons d'action */
+        .feedback-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary, #f3f4f6);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        /* Message de succès */
+        .success-message {
+            text-align: center;
+            padding: 32px;
+        }
+
+        .success-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 16px;
+        }
+
+        .success-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--success-color);
+            margin-bottom: 8px;
+        }
+
+        .success-text {
+            color: var(--text-light);
+        }
+
+        /* Boutons feedback rapide (thumbs) */
+        .quick-feedback-buttons {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .quick-feedback-btn {
+            padding: 6px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-primary, white);
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .quick-feedback-icon {
+            width: 20px;
+            height: 20px;
+        }
+
+        .quick-feedback-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-feedback-btn.thumbs-up:hover {
+            background: #d1fae5;
+            border-color: #10b981;
+        }
+
+        .quick-feedback-btn.thumbs-down:hover {
+            background: #fee2e2;
+            border-color: #ef4444;
+        }
+
+        .quick-feedback-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .feedback-content {
+                padding: 24px;
+                width: 95%;
+            }
+
+            .rating-buttons {
+                gap: 4px;
+            }
+
+            .rating-btn {
+                padding: 8px 4px;
+            }
+
+            .rating-icon {
+                width: 36px;
+                height: 36px;
+            }
+
+            .rating-text {
+                font-size: 9px;
+            }
+
+            .feedback-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal de feedback -->
+    <div class="feedback-modal" id="feedbackModal">
+        <div class="feedback-content" id="feedbackContent">
+            <div class="feedback-header">
+                <h2 class="feedback-title">Votre avis compte ! 🌟</h2>
+                <p class="feedback-subtitle">Aidez-nous à améliorer votre expérience</p>
+            </div>
+
+            <form class="feedback-form" id="feedbackForm">
+                <!-- Satisfaction globale -->
+                <div class="rating-section">
+                    <label class="rating-label">
+                        Êtes-vous satisfait de notre service ?
+                    </label>
+                    <div class="rating-buttons" id="satisfactionRating">
+                        <!-- Les boutons seront générés dynamiquement -->
+                    </div>
+                </div>
+
+                <!-- Pertinence -->
+                <div class="rating-section">
+                    <label class="rating-label">
+                        Les réponses étaient-elles pertinentes ?
+                    </label>
+                    <div class="star-rating" id="pertinenceRating">
+                        <!-- Les étoiles seront générées dynamiquement -->
+                    </div>
+                </div>
+
+                <!-- Commentaire -->
+                <div class="form-group">
+                    <label class="form-label" for="feedbackCommentaire">
+                        Commentaire (optionnel)
+                    </label>
+                    <textarea 
+                        class="form-textarea" 
+                        id="feedbackCommentaire" 
+                        placeholder="Partagez votre expérience..."
+                    ></textarea>
+                </div>
+
+                <!-- Actions -->
+                <div class="feedback-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeFeedbackModal()">
+                        Annuler
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Envoyer mon avis
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURATION DES IMAGES PNG
+        // ============================================
+        const RATING_IMAGES = {
+            satisfaction: [
+                { value: 1, img: '/static/images/rating-1.png', label: 'Très insatisfait' },
+                { value: 2, img: '/static/images/rating-2.png', label: 'Insatisfait' },
+                { value: 3, img: '/static/images/rating-3.png', label: 'Neutre' },
+                { value: 4, img: '/static/images/rating-4.png', label: 'Satisfait' },
+                { value: 5, img: '/static/images/rating-5.png', label: 'Très satisfait' }
+            ],
+            star: {
+                empty: '/static/images/star-empty.png',
+                filled: '/static/images/star-filled.png'
+            }
+        };
+
+        // État des ratings
+        let feedbackState = {
+            satisfaction: 0,
+            pertinence: 0,
+            message_id: null,
+            session_id: null
+        };
+
+        // ============================================
+        // INITIALISATION
+        // ============================================
+        function initFeedbackSystem() {
+            console.log('🎯 Système de feedback initialisé (version PNG)');
+            
+            // Générer les boutons de satisfaction
+            generateSatisfactionButtons();
+            
+            // Générer les étoiles de pertinence
+            generateStarRating();
+            
+            // Configurer les événements du formulaire
+            const form = document.getElementById('feedbackForm');
+            if (form) {
+                form.addEventListener('submit', submitFeedback);
+            }
+        }
+
+        // ============================================
+        // GÉNÉRATION DES BOUTONS
+        // ============================================
+        function generateSatisfactionButtons() {
+            const container = document.getElementById('satisfactionRating');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            RATING_IMAGES.satisfaction.forEach(item => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'rating-btn';
+                btn.dataset.value = item.value;
+                btn.dataset.type = 'satisfaction';
+                
+                btn.innerHTML = `
+                    <img src="${item.img}" alt="${item.label}" class="rating-icon">
+                    <span class="rating-text">${item.label}</span>
+                `;
+                
+                btn.addEventListener('click', function() {
+                    feedbackState.satisfaction = parseInt(this.dataset.value);
+                    updateButtonSelection('satisfactionRating', this);
+                });
+                
+                container.appendChild(btn);
+            });
+        }
+
+        function generateStarRating() {
+            const container = document.getElementById('pertinenceRating');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'star-btn';
+                btn.dataset.value = i;
+                
+                const img = document.createElement('img');
+                img.src = RATING_IMAGES.star.empty;
+                img.alt = `${i} étoile${i > 1 ? 's' : ''}`;
+                img.className = 'star-icon';
+                
+                btn.appendChild(img);
+                
+                btn.addEventListener('click', function() {
+                    feedbackState.pertinence = parseInt(this.dataset.value);
+                    updateStarDisplay(container, parseInt(this.dataset.value));
+                });
+                
+                // Effet hover
+                btn.addEventListener('mouseenter', function() {
+                    updateStarDisplay(container, parseInt(this.dataset.value));
+                });
+                
+                container.appendChild(btn);
+            }
+            
+            // Reset au mouseout
+            container.addEventListener('mouseleave', function() {
+                updateStarDisplay(container, feedbackState.pertinence);
+            });
+        }
+
+        // ============================================
+        // MISE À JOUR VISUELLE
+        // ============================================
+        function updateButtonSelection(containerId, selectedBtn) {
+            const container = document.getElementById(containerId);
+            container.querySelectorAll('.rating-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            selectedBtn.classList.add('active');
+        }
+
+        function updateStarDisplay(container, value) {
+            const stars = container.querySelectorAll('.star-btn');
+            stars.forEach((btn, index) => {
+                const img = btn.querySelector('.star-icon');
+                if (index < value) {
+                    img.src = RATING_IMAGES.star.filled;
+                } else {
+                    img.src = RATING_IMAGES.star.empty;
+                }
+            });
+        }
+
+        // ============================================
+        // SOUMISSION DU FEEDBACK
+        // ============================================
+        async function submitFeedback(event) {
+            event.preventDefault();
+            
+            // Validation
+            if (feedbackState.satisfaction === 0 || feedbackState.pertinence === 0) {
+                showError('Veuillez remplir toutes les évaluations');
+                return;
+            }
+            
+            const commentaire = document.getElementById('feedbackCommentaire')?.value || null;
+            
+            // Récupérer session_id et message_id
+            const sessionInfo = await getSessionInfo();
+            if (!sessionInfo) {
+                showError('Session invalide');
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/feedback/message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionInfo.session_id,
+                        message_id: sessionInfo.last_message_id,
+                        pertinence: feedbackState.pertinence,
+                        satisfaction: feedbackState.satisfaction,
+                        commentaire: commentaire
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showFeedbackSuccess();
+                    setTimeout(() => {
+                        closeFeedbackModal();
+                        resetFeedbackState();
+                    }, 2000);
+                } else {
+                    showError(data.error || 'Erreur lors de l\'envoi');
+                }
+            } catch (error) {
+                console.error('Erreur envoi feedback:', error);
+                showError('Impossible d\'envoyer votre avis');
+            }
+        }
+
+        // ============================================
+        // AFFICHAGE SUCCÈS
+        // ============================================
+        function showFeedbackSuccess() {
+            const content = document.getElementById('feedbackContent');
+            if (!content) return;
+            
+            content.innerHTML = `
+                <div class="success-message">
+                    <img src="/static/images/success-icon.png" alt="Succès" class="success-icon">
+                    <h3 class="success-title">Merci pour votre retour !</h3>
+                    <p class="success-text">
+                        Votre avis nous aide à améliorer continuellement notre service.
+                    </p>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // GESTION DU MODAL
+        // ============================================
+        function showFeedbackModal() {
+            const modal = document.getElementById('feedbackModal');
+            if (modal) {
+                modal.classList.add('active');
+            }
+        }
+
+        function closeFeedbackModal() {
+            const modal = document.getElementById('feedbackModal');
+            if (modal) {
+                modal.classList.remove('active');
+                setTimeout(resetFeedbackForm, 300);
+            }
+        }
+
+        function resetFeedbackState() {
+            feedbackState = {
+                satisfaction: 0,
+                pertinence: 0,
+                message_id: null,
+                session_id: null
+            };
+        }
+
+        function resetFeedbackForm() {
+            // Réinitialiser les boutons de satisfaction
+            document.querySelectorAll('#satisfactionRating .rating-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Réinitialiser les étoiles
+            const starContainer = document.getElementById('pertinenceRating');
+            if (starContainer) {
+                updateStarDisplay(starContainer, 0);
+            }
+            
+            // Réinitialiser le commentaire
+            const textarea = document.getElementById('feedbackCommentaire');
+            if (textarea) {
+                textarea.value = '';
+            }
+            
+            resetFeedbackState();
+        }
+
+        // ============================================
+        // FEEDBACK RAPIDE (THUMBS UP/DOWN)
+        // ============================================
+        function addQuickFeedbackButtons(messageElement, messageId) {
+            if (messageElement.querySelector('.quick-feedback-buttons')) {
+                return;
+            }
+            
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'quick-feedback-buttons';
+            feedbackDiv.innerHTML = `
+                <button class="quick-feedback-btn thumbs-up" 
+                        onclick="sendQuickFeedback(${messageId}, 5, 5)" 
+                        title="Réponse utile">
+                    <img src="/static/images/thumbs-up.png" class="quick-feedback-icon" alt="Utile">
+                    <span>Utile</span>
+                </button>
+                <button class="quick-feedback-btn thumbs-down" 
+                        onclick="sendQuickFeedback(${messageId}, 2, 2)" 
+                        title="Réponse non utile">
+                    <img src="/static/images/thumbs-down.png" class="quick-feedback-icon" alt="Non utile">
+                    <span>Non utile</span>
+                </button>
+            `;
+            
+            const messageContent = messageElement.querySelector('.message-content');
+            if (messageContent) {
+                messageContent.appendChild(feedbackDiv);
+            }
+        }
+
+        async function sendQuickFeedback(messageId, pertinence, satisfaction) {
+            try {
+                const sessionInfo = await getSessionInfo();
+                if (!sessionInfo) return;
+                
+                const response = await fetch('/api/feedback/message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        session_id: sessionInfo.session_id,
+                        message_id: messageId,
+                        pertinence: pertinence,
+                        satisfaction: satisfaction
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    console.log('✅ Feedback rapide envoyé');
+                    
+                    const buttons = document.querySelectorAll(
+                        `[onclick*="sendQuickFeedback(${messageId}"]`
+                    );
+                    buttons.forEach(btn => {
+                        btn.style.opacity = '0.5';
+                        btn.disabled = true;
+                    });
+                }
+            } catch (error) {
+                console.error('Erreur feedback rapide:', error);
+            }
+        }
+
+        // ============================================
+        // UTILITAIRES
+        // ============================================
+        async function getSessionInfo() {
+            try {
+                const sessionToken = window.chatbot?.sessionToken();
+                if (!sessionToken) return null;
+                
+                const response = await fetch(`/api/chat/session/info?token=${sessionToken}`);
+                const data = await response.json();
+                return data.success ? data.data : null;
+            } catch (error) {
+                console.error('Erreur récupération session:', error);
+                return null;
+            }
+        }
+
+        function showError(message) {
+            alert('⚠️ ' + message);
+        }
+
+        // Fermer modal en cliquant à l'extérieur
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('feedbackModal');
+            if (modal) {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        closeFeedbackModal();
+                    }
+                });
+            }
+        });
+
+        // ============================================
+        // INITIALISATION
+        // ============================================
+        window.addEventListener('load', initFeedbackSystem);
+
+        // Export pour utilisation globale
+        window.feedbackSystem = {
+            show: showFeedbackModal,
+            close: closeFeedbackModal,
+            addQuickButtons: addQuickFeedbackButtons
+        };
+
+        console.log('✅ Module de feedback chargé (version PNG)');
+    </script>
+</body>
+</html>

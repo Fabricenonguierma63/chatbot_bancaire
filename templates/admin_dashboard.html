@@ -1,0 +1,2215 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - BankBot</title>
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</head>
+<body>
+    <!-- Layout principal -->
+    <div class="admin-layout">
+        <!-- ==================== SIDEBAR ==================== -->
+        <aside class="admin-sidebar">
+            <div class="admin-logo">
+                <img src="/static/images/logo.svg" alt="Logo" class="logo-icon">
+                <div class="admin-logo-text">
+                    <h2>BankBot Admin</h2>
+                    <p>Dashboard</p>
+                </div>
+            </div>
+
+            <nav class="admin-nav">
+                <div class="nav-section">
+                    <div class="nav-section-title">Principal</div>
+                    <a class="nav-link active" data-tab="dashboard">
+                        <img src="/static/images/dashboard-icon.png" alt="" class="nav-icon">
+                        <span>Dashboard</span>
+                    </a>
+                    <a class="nav-link" data-tab="charts">
+                        <img src="/static/images/chart-icon.png" alt="" class="nav-icon">
+                        <span>Graphiques</span>
+                    </a>
+                    <a class="nav-link" data-tab="clients">
+                        <img src="/static/images/users-icon.png" alt="" class="nav-icon">
+                        <span>Clients</span>
+                    </a>
+                    <a class="nav-link" data-tab="accounts">
+                        <img src="/static/images/account-icon.png" alt="" class="nav-icon">
+                        <span>Comptes</span>
+                    </a>
+                    <a class="nav-link" data-tab="transactions">
+                        <img src="/static/images/transaction-icon.png" alt="" class="nav-icon">
+                        <span>Transactions</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Support</div>
+                    <a class="nav-link" data-tab="conversations">
+                        <img src="/static/images/chat-icon.png" alt="" class="nav-icon">
+                        <span>Conversations</span>
+                    </a>
+                    <a class="nav-link" data-tab="escalations">
+                        <img src="/static/images/alert-icon.png" alt="" class="nav-icon">
+                        <span>Escalades</span>
+                        <span class="nav-badge" id="escalationCount">0</span>
+                    </a>
+                    <a class="nav-link" data-tab="fraud">
+                        <img src="/static/images/warning-icon.png" alt="" class="nav-icon">
+                        <span>Fraudes</span>
+                        <span class="nav-badge" id="fraudCount">0</span>
+                    </a>
+                    <a class="nav-link" data-tab="feedback">
+                        <img src="/static/images/feedback-icon.png" alt="" class="nav-icon">
+                        <span>Feedback</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-section-title">Système</div>
+                    <a class="nav-link" data-tab="performance">
+                        <img src="/static/images/performance-icon.png" alt="" class="nav-icon">
+                        <span>Performance</span>
+                    </a>
+                    <a class="nav-link" data-tab="training">
+                        <img src="/static/images/robot-icon.png" alt="" class="nav-icon">
+                        <span>Entraînement IA</span>
+                    </a>
+                    <a class="nav-link" data-tab="settings">
+                        <img src="/static/images/settings-icon.png" alt="" class="nav-icon">
+                        <span>Paramètres</span>
+                    </a>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- ==================== HEADER ==================== -->
+        <header class="admin-header">
+            <div class="header-search">
+                <img src="/static/images/search-icon.png" alt="" class="search-icon">
+                <input type="text" id="globalSearch" placeholder="Rechercher un client, transaction, session...">
+            </div>
+
+            <div class="header-actions">
+                <button class="header-btn" id="refresh-btn" title="Actualiser">
+                    <img src="/static/images/refresh-icon.png" alt="Actualiser">
+                </button>
+                <button class="header-btn" id="notifications-btn" title="Notifications">
+                    <img src="/static/images/bell-icon.png" alt="Notifications">
+                    <span class="badge">3</span>
+                </button>
+                
+                <div class="admin-user" onclick="showUserMenu()">
+                    <div class="admin-avatar" id="adminAvatar">A</div>
+                    <div class="admin-user-info">
+                        <div class="admin-user-name" id="adminName">Admin</div>
+                        <div class="admin-user-role" id="adminRole">Administrateur</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- ==================== MAIN CONTENT ==================== -->
+        <main class="admin-main">
+            <!-- ========== DASHBOARD TAB ========== -->
+            <div id="dashboard-tab" class="tab-content active">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Dashboard</h1>
+                        <p class="page-subtitle">Vue d'ensemble de votre plateforme BankBot</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn btn-secondary" onclick="loadTab('charts')">
+                            <img src="/static/images/chart-icon.png" alt="" style="width: 16px;">
+                            Voir les graphiques
+                        </button>
+                        <button class="btn btn-primary" onclick="exportData()">
+                            <img src="/static/images/download-icon.png" alt="" style="width: 16px;">
+                            Exporter
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon primary">
+                                <img src="/static/images/message-icon.png" alt="">
+                            </div>
+                        </div>
+                        <div class="stat-value" id="stat-sessions">0</div>
+                        <div class="stat-label">Sessions (7j)</div>
+                        <div class="stat-change positive">
+                            <span>+12.5%</span> vs. période précédente
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon success">
+                                <img src="/static/images/users-icon.png" alt="">
+                            </div>
+                        </div>
+                        <div class="stat-value" id="stat-clients">0</div>
+                        <div class="stat-label">Clients actifs</div>
+                        <div class="stat-change positive">
+                            <span>+8.2%</span> ce mois
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon warning">
+                                <img src="/static/images/transaction-icon.png" alt="">
+                            </div>
+                        </div>
+                        <div class="stat-value" id="stat-messages">0</div>
+                        <div class="stat-label">Messages traités</div>
+                        <div class="stat-change positive">
+                            <span>+15.3%</span> cette semaine
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon danger">
+                                <img src="/static/images/alert-icon.png" alt="">
+                            </div>
+                        </div>
+                        <div class="stat-value" id="stat-alertes">0</div>
+                        <div class="stat-label">Alertes actives</div>
+                        <div class="stat-change negative">
+                            <span>+3</span> depuis hier
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Escalades récentes</h3>
+                            <button class="btn btn-secondary btn-small" onclick="loadTab('escalations')">
+                                Voir tout
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table id="recent-escalations-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Client</th>
+                                        <th>Motif</th>
+                                        <th>Priorité</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="escalations-tbody">
+                                    <tr><td colspan="6" class="loading">Chargement...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Alertes fraude</h3>
+                            <button class="btn btn-secondary btn-small" onclick="loadTab('fraud')">
+                                Voir tout
+                            </button>
+                        </div>
+                        <div id="fraud-alerts">
+                            <div class="loading">Chargement...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                        <!-- ========== CHARTS TAB CORRIGÉ ========== -->
+            <!-- ⚠️ Remplacer la section charts-tab existante dans admin_dashboard.html -->
+
+            <div id="charts-tab" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Graphiques & Analytics</h1>
+                        <p class="page-subtitle">Visualisation avancée des données</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="refreshCharts()">
+                        <img src="/static/images/refresh-icon.png" alt="" style="width: 16px;">
+                        Actualiser
+                    </button>
+                </div>
+
+                <div class="charts-grid">
+                    <!-- Chart 1: Evolution Sessions -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Evolution des sessions</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="sessionsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 2: Transactions par type -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Transactions par type</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="transactionsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 3: Top Intentions -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Top 10 Intentions détectées</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="intentionsChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Chart 4: Performance NLP -->
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3 class="card-title">Performance NLP (Confiance)</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="nlpChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+            /* Styles spécifiques pour les graphiques */
+            .charts-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+                gap: 24px;
+                margin-top: 24px;
+            }
+
+            .chart-card {
+                min-height: 400px;
+                background: var(--bg-primary);
+                border-radius: var(--border-radius);
+                box-shadow: var(--shadow-md);
+                overflow: hidden;
+            }
+
+            .chart-container {
+                padding: 24px;
+                height: 350px;
+                position: relative;
+            }
+
+            .chart-container canvas {
+                max-height: 100%;
+            }
+
+            /* Responsive */
+            @media (max-width: 1200px) {
+                .charts-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+
+            @media (max-width: 768px) {
+                .chart-container {
+                    height: 300px;
+                    padding: 16px;
+                }
+            }
+            </style>
+            <!-- ========== CLIENTS TAB ========== -->
+            <div id="clients-tab" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Gestion des Clients</h1>
+                        <p class="page-subtitle">Liste complète des clients inscrits</p>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="client-search" class="form-control" placeholder="Rechercher un client..." style="width: 300px;">
+                        <button class="btn btn-primary" onclick="searchClients()">
+                            <img src="/static/images/search-icon.png" alt="" style="width: 16px;">
+                            Rechercher
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nom complet</th>
+                                    <th>Email</th>
+                                    <th>Téléphone</th>
+                                    <th>Comptes</th>
+                                    <th>Solde total</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="clients-tbody">
+                                <tr><td colspan="8" class="loading">Chargement...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== ACCOUNTS TAB ========== -->
+            <div id="accounts-tab" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Gestion des Comptes</h1>
+                        <p class="page-subtitle">Administration des comptes bancaires</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="showCreateAccountModal()">
+                        <img src="/static/images/plus-icon.png" alt="" style="width: 16px;">
+                        Créer un compte
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="tabs">
+                            <button class="tab active" data-filter="all">Tous</button>
+                            <button class="tab" data-filter="actif">Actifs</button>
+                            <button class="tab" data-filter="suspendu">Suspendus</button>
+                            <button class="tab" data-filter="ferme">Fermés</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>N° Compte</th>
+                                    <th>Client</th>
+                                    <th>Type</th>
+                                    <th>Solde</th>
+                                    <th>Devise</th>
+                                    <th>Statut</th>
+                                    <th>Création</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="accounts-tbody">
+                                <tr><td colspan="8" class="loading">Chargement...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== TRANSACTIONS TAB ========== -->
+            <div id="transactions-tab" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Transactions</h1>
+                        <p class="page-subtitle">Historique de toutes les transactions</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="showCreateTransactionModal()">
+                        <img src="/static/images/plus-icon.png" alt="" style="width: 16px;">
+                        Nouvelle transaction
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="tabs">
+                            <button class="tab active" data-type="all">Toutes</button>
+                            <button class="tab" data-type="depot">Dépôts</button>
+                            <button class="tab" data-type="retrait">Retraits</button>
+                            <button class="tab" data-type="virement">Virements</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Date</th>
+                                    <th>Client</th>
+                                    <th>N° Compte</th>
+                                    <th>Type</th>
+                                    <th>Montant</th>
+                                    <th>Description</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-tbody">
+                                <tr><td colspan="8" class="loading">Chargement...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== ESCALATIONS TAB ========== -->
+            <div id="escalations-tab" class="tab-content">
+                <div class="page-header">
+                    <h1 class="page-title">Escalades</h1>
+                    <p class="page-subtitle">Cas nécessitant une intervention humaine</p>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Client</th>
+                                    <th>Contact</th>
+                                    <th>Motif</th>
+                                    <th>Priorité</th>
+                                    <th>Date</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="escalations-full-tbody">
+                                <tr><td colspan="8" class="loading">Chargement...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== CONVERSATIONS TAB ========== -->
+            <div id="conversations-tab" class="tab-content">
+                <div class="page-header">
+                    <h1 class="page-title">Conversations</h1>
+                    <p class="page-subtitle">Sessions de chat et historique</p>
+                </div>
+
+                <div class="card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Session ID</th>
+                                    <th>Client</th>
+                                    <th>Début</th>
+                                    <th>Fin</th>
+                                    <th>Messages</th>
+                                    <th>Satisfaction</th>
+                                    <th>Statut</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="sessions-tbody">
+                                <tr><td colspan="8" class="loading">Chargement...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== FEEDBACK TAB (NOUVEAU) ========== -->
+            <div id="feedback-tab" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title"> Feedback Utilisateurs</h1>
+                        <p class="page-subtitle">Évaluations et suggestions des clients</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="refreshFeedbackStats()">
+                        <img src="/static/images/refresh-icon.png" alt="" style="width: 16px;">
+                        Actualiser
+                    </button>
+                </div>
+
+                <!-- Stats Cards Feedback -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon primary">
+                                <img src="/static/images/message-icon.png" alt="">
+                            </div>
+                        </div>
+                        <div class="stat-value" id="total-feedbacks">0</div>
+                        <div class="stat-label">Total Feedbacks (7j)</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon success">
+                                <img src="/static/images/users-icon.png" alt="">
+                            </div>
+                        </div>
+                        <div class="stat-value" id="satisfaction-moyenne">0.0</div>
+                        <div class="stat-label">Satisfaction Moyenne</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon warning">
+                                <img src="/static/images/chart-icon.png" alt="">
+                            </div>
+                        </div>
+                        <div class="stat-value" id="nps-score">0</div>
+                        <div class="stat-label">Score NPS (7j)</div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div class="stat-icon danger">
+                                <img src="/static/images/alert-icon.png" alt="">
+                            </div>
+                        </div>
+                        <div class="stat-value" id="negative-feedbacks">0</div>
+                        <div class="stat-label">Feedbacks Négatifs</div>
+                    </div>
+                </div>
+
+                <!-- Tableau des feedbacks récents -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Feedbacks Récents</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Utilisateur</th>
+                                    <th>Satisfaction</th>
+                                    <th>Facilité</th>
+                                    <th>Utilité</th>
+                                    <th>Date</th>
+                                    <th>Commentaire</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-feedbacks-table">
+                                <tr><td colspan="7" class="loading">Chargement des feedbacks...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Suggestions récentes -->
+                <div class="card" style="margin-top: 24px;">
+                    <div class="card-header">
+                        <h3 class="card-title">💡 Suggestions Récentes</h3>
+                    </div>
+                    <div style="padding: 20px;" id="suggestions-list">
+                        <p class="empty-state">Aucune suggestion récente.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ========== TRAINING TAB ========== -->
+            <div id="training-tab" class="tab-content">
+                <div class="page-header">
+                    <h1 class="page-title">Entraînement IA</h1>
+                    <p class="page-subtitle">Gestion et amélioration du modèle NLP</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Réentraînement du modèle</h3>
+                    </div>
+                    <div style="padding: 20px;">
+                        <p>Réentraîner le modèle NLP avec les nouvelles données collectées.</p>
+                        <button class="btn btn-primary" onclick="trainModel()">
+                            <img src="/static/images/robot-icon.png" alt="" style="width: 16px;">
+                            Lancer l'entraînement
+                        </button>
+                        <div id="training-status" style="margin-top: 20px;"></div>
+                    </div>
+                </div>
+            </div>
+                                    <!-- ========== FRAUD TAB - VERSION CORRIGÉE FINALE ========== -->
+                        <!-- ⚠️ Remplacer TOUTES les sections "fraud-tab" existantes par celle-ci -->
+                        <!-- ⚠️ À placer APRÈS training-tab et AVANT la fermeture de </main> -->
+
+                        <div id="fraud-tab" class="tab-content">
+                            <div class="page-header">
+                                <div>
+                                    <h1 class="page-title">🚨 Alertes de Fraude</h1>
+                                    <p class="page-subtitle">Transactions suspectes nécessitant une vérification</p>
+                                </div>
+                                <button class="btn btn-primary" onclick="refreshFraudAlerts()">
+                                    <img src="/static/images/refresh-icon.png" alt="" style="width: 16px;">
+                                    Actualiser
+                                </button>
+                            </div>
+
+                            <!-- Stats Cards (comme les autres pages) -->
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <div class="stat-icon danger">
+                                            <img src="/static/images/warning-icon.png" alt="">
+                                        </div>
+                                    </div>
+                                    <div class="stat-value" id="fraud-total">0</div>
+                                    <div class="stat-label">Alertes Actives</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <div class="stat-icon warning">
+                                            <img src="/static/images/chart-icon.png" alt="">
+                                        </div>
+                                    </div>
+                                    <div class="stat-value" id="fraud-critique">0</div>
+                                    <div class="stat-label">Risque Critique</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <div class="stat-icon success">
+                                            <img src="/static/images/users-icon.png" alt="">
+                                        </div>
+                                    </div>
+                                    <div class="stat-value" id="fraud-resolues">0</div>
+                                    <div class="stat-label">Résolues (7j)</div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <div class="stat-icon primary">
+                                            <img src="/static/images/transaction-icon.png" alt="">
+                                        </div>
+                                    </div>
+                                    <div class="stat-value" id="fraud-montant">0</div>
+                                    <div class="stat-label">Montant Bloqué</div>
+                                </div>
+                            </div>
+
+                            <!-- Tableau des alertes (structure standard comme les autres pages) -->
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Liste des alertes</h3>
+                                    <div class="tabs">
+                                        <button class="tab active" data-fraud-filter="all">Toutes</button>
+                                        <button class="tab" data-fraud-filter="nouvelle">Nouvelles</button>
+                                        <button class="tab" data-fraud-filter="en_cours">En cours</button>
+                                        <button class="tab" data-fraud-filter="critique">Critiques</button>
+                                    </div>
+                                </div>
+                                <div class="table-container">
+                                    <table>
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Date</th>
+                                                <th>Client</th>
+                                                <th>Transaction</th>
+                                                <th>Montant</th>
+                                                <th>Score</th>
+                                                <th>Risque</th>
+                                                <th>Statut</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="fraud-tab-content">
+                                            <tr>
+                                                <td colspan="9" class="loading">⏳ Chargement des alertes de fraude...</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- ========== SETTINGS TAB - GESTION DES THÈMES ========== -->
+            <!-- ⚠️ À ajouter dans admin_dashboard.html après fraud-tab -->
+
+            <div id="settings-tab" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">⚙️ Paramètres</h1>
+                        <p class="page-subtitle">Configuration du dashboard administrateur</p>
+                    </div>
+                </div>
+
+                <!-- Grille de paramètres -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 24px;">
+                    
+                    <!-- Section Apparence -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">🎨 Apparence</h3>
+                        </div>
+                        <div style="padding: 24px;">
+                            <div class="form-group">
+                                <label class="form-label">Thème de l'interface</label>
+                                <p style="font-size: 14px; color: var(--text-secondary); margin-bottom: 16px;">
+                                    Choisissez le thème d'affichage du dashboard
+                                </p>
+                                
+                                <div class="theme-selector">
+                                    <button class="theme-option active" data-theme="light" onclick="changeTheme('light')">
+                                        <div class="theme-preview light-preview">
+                                            <div class="preview-header"></div>
+                                            <div class="preview-content">
+                                                <div class="preview-bar"></div>
+                                                <div class="preview-bar"></div>
+                                                <div class="preview-bar short"></div>
+                                            </div>
+                                        </div>
+                                        <div class="theme-info">
+                                            <div class="theme-name">☀️ Clair</div>
+                                            <div class="theme-description">Thème lumineux et moderne</div>
+                                        </div>
+                                        <div class="theme-check">✓</div>
+                                    </button>
+
+                                    <button class="theme-option" data-theme="dark" onclick="changeTheme('dark')">
+                                        <div class="theme-preview dark-preview">
+                                            <div class="preview-header"></div>
+                                            <div class="preview-content">
+                                                <div class="preview-bar"></div>
+                                                <div class="preview-bar"></div>
+                                                <div class="preview-bar short"></div>
+                                            </div>
+                                        </div>
+                                        <div class="theme-info">
+                                            <div class="theme-name">🌙 Sombre</div>
+                                            <div class="theme-description">Parfait pour la nuit</div>
+                                        </div>
+                                        <div class="theme-check">✓</div>
+                                    </button>
+
+                                    <button class="theme-option" data-theme="auto" onclick="changeTheme('auto')">
+                                        <div class="theme-preview auto-preview">
+                                            <div class="preview-split">
+                                                <div class="preview-half light"></div>
+                                                <div class="preview-half dark"></div>
+                                            </div>
+                                        </div>
+                                        <div class="theme-info">
+                                            <div class="theme-name">🔄 Automatique</div>
+                                            <div class="theme-description">Suit le thème système</div>
+                                        </div>
+                                        <div class="theme-check">✓</div>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-info" style="margin-top: 20px;">
+                                <strong>ℹ️ Information</strong>
+                                <p style="margin: 8px 0 0 0; font-size: 14px;">
+                                    Le thème sélectionné sera sauvegardé et appliqué à toutes vos sessions.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Notifications -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">🔔 Notifications</h3>
+                        </div>
+                        <div style="padding: 24px;">
+                            <div class="settings-item">
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Alertes de fraude</div>
+                                    <div class="settings-item-description">Recevoir des notifications pour les nouvelles alertes de fraude</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="fraud-notifications" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="settings-item">
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Nouvelles escalades</div>
+                                    <div class="settings-item-description">Être notifié des escalades nécessitant une intervention</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="escalation-notifications" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="settings-item">
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Feedback négatif</div>
+                                    <div class="settings-item-description">Alertes pour les feedbacks clients négatifs</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="feedback-notifications">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="settings-item">
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Notifications sonores</div>
+                                    <div class="settings-item-description">Jouer un son lors des nouvelles notifications</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="sound-notifications">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Sécurité -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">🔒 Sécurité</h3>
+                        </div>
+                        <div style="padding: 24px;">
+                            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;" onclick="showChangePasswordModal()">
+                                <img src="/static/images/lock-icon.png" alt="" style="width: 16px;">
+                                Changer le mot de passe
+                            </button>
+
+                            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;">
+                                <img src="/static/images/shield-icon.png" alt="" style="width: 16px;">
+                                Activer l'authentification 2FA
+                            </button>
+
+                            <div class="settings-item" style="margin-top: 20px;">
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Déconnexion automatique</div>
+                                    <div class="settings-item-description">Se déconnecter après 30 minutes d'inactivité</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="auto-logout" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Affichage -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">📊 Affichage</h3>
+                        </div>
+                        <div style="padding: 24px;">
+                            <div class="form-group">
+                                <label class="form-label">Éléments par page</label>
+                                <select class="form-control" id="items-per-page">
+                                    <option value="10">10 éléments</option>
+                                    <option value="25" selected>25 éléments</option>
+                                    <option value="50">50 éléments</option>
+                                    <option value="100">100 éléments</option>
+                                </select>
+                            </div>
+
+                            <div class="settings-item">
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Actualisation automatique</div>
+                                    <div class="settings-item-description">Rafraîchir les données toutes les 5 minutes</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="auto-refresh" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+
+                            <div class="settings-item">
+                                <div class="settings-item-info">
+                                    <div class="settings-item-label">Mode compact</div>
+                                    <div class="settings-item-description">Réduire l'espacement des tableaux</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="compact-mode">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section Données -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">💾 Données</h3>
+                        </div>
+                        <div style="padding: 24px;">
+                            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;" onclick="exportAllData()">
+                                <img src="/static/images/download-icon.png" alt="" style="width: 16px;">
+                                Exporter toutes les données
+                            </button>
+
+                            <button class="btn btn-secondary" style="width: 100%; margin-bottom: 12px;">
+                                <img src="/static/images/upload-icon.png" alt="" style="width: 16px;">
+                                Importer des données
+                            </button>
+
+                            <button class="btn btn-danger" style="width: 100%;" onclick="clearCache()">
+                                <img src="/static/images/trash-icon.png" alt="" style="width: 16px;">
+                                Vider le cache local
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Section Système -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">⚡ Système</h3>
+                        </div>
+                        <div style="padding: 24px;">
+                            <div class="info-grid">
+                                <div>
+                                    <strong>Version:</strong> BankBot Admin v2.0
+                                </div>
+                                <div>
+                                    <strong>Dernière mise à jour:</strong> 06/12/2025
+                                </div>
+                                <div>
+                                    <strong>Navigateur:</strong> <span id="browser-info">Détection...</span>
+                                </div>
+                                <div>
+                                    <strong>Connexion:</strong> <span class="badge badge-success">✓ Stable</span>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-secondary" style="width: 100%; margin-top: 20px;">
+                                <img src="/static/images/info-icon.png" alt="" style="width: 16px;">
+                                Voir les notes de version
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Changement de mot de passe -->
+            <div class="modal" id="changePasswordModal">
+                <div class="modal-overlay" onclick="closeModal('changePasswordModal')"></div>
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>🔒 Changer le mot de passe</h3>
+                        <button class="modal-close" onclick="closeModal('changePasswordModal')">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="changePasswordForm">
+                            <div class="form-group">
+                                <label class="form-label">Mot de passe actuel</label>
+                                <input type="password" class="form-control" id="current-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Nouveau mot de passe</label>
+                                <input type="password" class="form-control" id="new-password" required>
+                                <small style="color: var(--text-secondary);">Minimum 8 caractères</small>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Confirmer le mot de passe</label>
+                                <input type="password" class="form-control" id="confirm-password" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                                Changer le mot de passe
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <style>
+            /* ============================================
+            STYLES PARAMÈTRES & THÈMES
+            ============================================ */
+
+            /* Sélecteur de thème */
+            .theme-selector {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .theme-option {
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                padding: 16px;
+                border: 2px solid var(--border-color);
+                border-radius: 12px;
+                background: var(--bg-secondary);
+                cursor: pointer;
+                transition: all 0.3s ease;
+                width: 100%;
+                text-align: left;
+            }
+
+            .theme-option:hover {
+                border-color: var(--primary-color);
+                transform: translateX(4px);
+                box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+            }
+
+            .theme-option.active {
+                border-color: var(--primary-color);
+                background: rgba(102, 126, 234, 0.05);
+            }
+
+            .theme-preview {
+                width: 80px;
+                height: 60px;
+                border-radius: 8px;
+                overflow: hidden;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+                flex-shrink: 0;
+            }
+
+            /* Prévisualisation thème clair */
+            .light-preview {
+                background: #f9fafb;
+            }
+
+            .light-preview .preview-header {
+                height: 12px;
+                background: linear-gradient(135deg, #667eea, #764ba2);
+            }
+
+            .light-preview .preview-content {
+                padding: 8px;
+            }
+
+            .light-preview .preview-bar {
+                height: 6px;
+                background: #e5e7eb;
+                border-radius: 3px;
+                margin-bottom: 4px;
+            }
+
+            .light-preview .preview-bar.short {
+                width: 60%;
+            }
+
+            /* Prévisualisation thème sombre */
+            .dark-preview {
+                background: #1f2937;
+            }
+
+            .dark-preview .preview-header {
+                height: 12px;
+                background: linear-gradient(135deg, #818cf8, #9333ea);
+            }
+
+            .dark-preview .preview-content {
+                padding: 8px;
+            }
+
+            .dark-preview .preview-bar {
+                height: 6px;
+                background: #374151;
+                border-radius: 3px;
+                margin-bottom: 4px;
+            }
+
+            .dark-preview .preview-bar.short {
+                width: 60%;
+            }
+
+            /* Prévisualisation thème auto */
+            .auto-preview {
+                background: transparent;
+            }
+
+            .preview-split {
+                display: flex;
+                height: 100%;
+            }
+
+            .preview-half {
+                flex: 1;
+            }
+
+            .preview-half.light {
+                background: linear-gradient(135deg, #f9fafb 0%, #e5e7eb 100%);
+            }
+
+            .preview-half.dark {
+                background: linear-gradient(135deg, #374151 0%, #1f2937 100%);
+            }
+
+            .theme-info {
+                flex: 1;
+            }
+
+            .theme-name {
+                font-size: 16px;
+                font-weight: 600;
+                color: var(--text-primary);
+                margin-bottom: 4px;
+            }
+
+            .theme-description {
+                font-size: 13px;
+                color: var(--text-secondary);
+            }
+
+            .theme-check {
+                font-size: 24px;
+                color: var(--primary-color);
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .theme-option.active .theme-check {
+                opacity: 1;
+            }
+
+            /* Settings items */
+            .settings-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 16px 0;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .settings-item:last-child {
+                border-bottom: none;
+            }
+
+            .settings-item-info {
+                flex: 1;
+            }
+
+            .settings-item-label {
+                font-size: 15px;
+                font-weight: 600;
+                color: var(--text-primary);
+                margin-bottom: 4px;
+            }
+
+            .settings-item-description {
+                font-size: 13px;
+                color: var(--text-secondary);
+            }
+
+            /* Toggle Switch */
+            .toggle-switch {
+                position: relative;
+                display: inline-block;
+                width: 52px;
+                height: 28px;
+                flex-shrink: 0;
+            }
+
+            .toggle-switch input {
+                opacity: 0;
+                width: 0;
+                height: 0;
+            }
+
+            .toggle-slider {
+                position: absolute;
+                cursor: pointer;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background-color: #cbd5e1;
+                transition: 0.3s;
+                border-radius: 28px;
+            }
+
+            .toggle-slider:before {
+                position: absolute;
+                content: "";
+                height: 20px;
+                width: 20px;
+                left: 4px;
+                bottom: 4px;
+                background-color: white;
+                transition: 0.3s;
+                border-radius: 50%;
+            }
+
+            input:checked + .toggle-slider {
+                background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            }
+
+            input:checked + .toggle-slider:before {
+                transform: translateX(24px);
+            }
+
+            /* Alert info */
+            .alert {
+                padding: 16px;
+                border-radius: 8px;
+                border-left: 4px solid;
+            }
+
+            .alert-info {
+                background: #dbeafe;
+                border-color: #3b82f6;
+                color: #1e40af;
+            }
+
+            .alert-info strong {
+                display: block;
+                margin-bottom: 4px;
+            }
+
+            /* Info grid (pour section système) */
+            .info-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+                padding: 16px;
+                background: var(--bg-tertiary);
+                border-radius: 8px;
+            }
+
+            .info-grid > div {
+                font-size: 14px;
+                color: var(--text-primary);
+            }
+
+            .info-grid strong {
+                font-weight: 600;
+                color: var(--text-secondary);
+            }
+
+            /* Responsive */
+            @media (max-width: 768px) {
+                .theme-preview {
+                    width: 60px;
+                    height: 45px;
+                }
+                
+                .theme-name {
+                    font-size: 14px;
+                }
+                
+                .theme-description {
+                    font-size: 12px;
+                }
+                
+                .info-grid {
+                    grid-template-columns: 1fr;
+                }
+            }
+            </style>
+
+            <script>
+            // ============================================
+            // GESTION DES THÈMES DANS PARAMÈTRES
+            // ============================================
+
+            function changeTheme(theme) {
+                console.log('🎨 Changement de thème:', theme);
+                
+                // Mettre à jour visuellement les boutons
+                document.querySelectorAll('.theme-option').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                const selectedBtn = document.querySelector(`[data-theme="${theme}"]`);
+                if (selectedBtn) {
+                    selectedBtn.classList.add('active');
+                }
+                
+                // Sauvegarder dans localStorage
+                localStorage.setItem('chatbot-theme', theme);
+                
+                // Appliquer le thème
+                if (theme === 'auto') {
+                    const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+                } else {
+                    document.documentElement.setAttribute('data-theme', theme);
+                }
+                
+                // Notification
+                showNotification(`Thème ${theme === 'light' ? 'clair' : theme === 'dark' ? 'sombre' : 'automatique'} activé`, 'success', 2000);
+            }
+
+            // Charger le thème actuel au chargement de la page paramètres
+            function loadCurrentTheme() {
+                const currentTheme = localStorage.getItem('chatbot-theme') || 'light';
+                
+                document.querySelectorAll('.theme-option').forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.theme === currentTheme) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+
+            // Modal changement de mot de passe
+            function showChangePasswordModal() {
+                const modal = document.getElementById('changePasswordModal');
+                if (modal) modal.classList.add('active');
+            }
+
+            // Export données
+            function exportAllData() {
+                showNotification('Export des données en cours...', 'info');
+                // TODO: Implémenter l'export complet
+            }
+
+            // Vider le cache
+            function clearCache() {
+                if (confirm('⚠️ Êtes-vous sûr de vouloir vider le cache local ?\n\nCette action supprimera toutes les données en cache mais pas vos paramètres.')) {
+                    // Vider uniquement le cache, pas les paramètres
+                    const theme = localStorage.getItem('chatbot-theme');
+                    localStorage.clear();
+                    if (theme) localStorage.setItem('chatbot-theme', theme);
+                    
+                    showNotification('Cache vidé avec succès', 'success');
+                }
+            }
+
+            // Détecter le navigateur
+            function detectBrowser() {
+                const browserInfo = document.getElementById('browser-info');
+                if (!browserInfo) return;
+                
+                const ua = navigator.userAgent;
+                let browser = 'Inconnu';
+                
+                if (ua.includes('Firefox')) browser = 'Firefox';
+                else if (ua.includes('Chrome')) browser = 'Chrome';
+                else if (ua.includes('Safari')) browser = 'Safari';
+                else if (ua.includes('Edge')) browser = 'Edge';
+                
+                browserInfo.textContent = browser;
+            }
+
+            // Initialiser au chargement de l'onglet paramètres
+            document.addEventListener('DOMContentLoaded', () => {
+                // Charger le thème actuel quand on ouvre les paramètres
+                const settingsLink = document.querySelector('[data-tab="settings"]');
+                if (settingsLink) {
+                    settingsLink.addEventListener('click', () => {
+                        setTimeout(() => {
+                            loadCurrentTheme();
+                            detectBrowser();
+                        }, 100);
+                    });
+                }
+            });
+
+            console.log('✅ Module paramètres chargé');
+            </script>
+            <!-- ========== PERFORMANCE TAB - COMPLET ========== -->
+<!-- ⚠️ À ajouter dans admin_dashboard.html après settings-tab -->
+
+<div id="performance-tab" class="tab-content">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">⚡ Performance Système</h1>
+            <p class="page-subtitle">Monitoring et métriques du chatbot et de la plateforme</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-secondary" onclick="refreshPerformanceMetrics()">
+                <img src="/static/images/refresh-icon.png" alt="" style="width: 16px;">
+                Actualiser
+            </button>
+            <button class="btn btn-primary" onclick="exportPerformanceReport()">
+                <img src="/static/images/download-icon.png" alt="" style="width: 16px;">
+                Exporter rapport
+            </button>
+        </div>
+    </div>
+
+    <!-- Indicateurs clés de performance -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon primary">
+                    <img src="/static/images/clock-icon.png" alt="">
+                </div>
+            </div>
+            <div class="stat-value" id="perf-response-time">0</div>
+            <div class="stat-label">Temps de réponse moyen (ms)</div>
+            <div class="stat-change" id="perf-response-trend">
+                <span>+0%</span> vs. hier
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon success">
+                    <img src="/static/images/check-icon.png" alt="">
+                </div>
+            </div>
+            <div class="stat-value" id="perf-success-rate">0</div>
+            <div class="stat-label">Taux de succès (%)</div>
+            <div class="stat-change positive">
+                <span>+2.5%</span> cette semaine
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon warning">
+                    <img src="/static/images/cpu-icon.png" alt="">
+                </div>
+            </div>
+            <div class="stat-value" id="perf-cpu-usage">0</div>
+            <div class="stat-label">Utilisation CPU (%)</div>
+            <div class="stat-change" id="perf-cpu-trend">
+                Normal
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-icon danger">
+                    <img src="/static/images/memory-icon.png" alt="">
+                </div>
+            </div>
+            <div class="stat-value" id="perf-memory-usage">0</div>
+            <div class="stat-label">Mémoire utilisée (MB)</div>
+            <div class="stat-change" id="perf-memory-trend">
+                <span>512 MB</span> disponible
+            </div>
+        </div>
+    </div>
+
+    <!-- Grille des sections -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 24px; margin-top: 24px;">
+        
+        <!-- Performance NLP -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Performance NLP</h3>
+            </div>
+            <div style="padding: 24px;">
+                <div class="perf-metric">
+                    <div class="perf-metric-label">
+                        <span>Précision des intentions</span>
+                        <span class="badge badge-success">Excellent</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 92%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+                    </div>
+                    <div class="perf-metric-value">92%</div>
+                </div>
+
+                <div class="perf-metric">
+                    <div class="perf-metric-label">
+                        <span>Confiance moyenne</span>
+                        <span class="badge badge-success">Bon</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 87%; background: linear-gradient(90deg, #3b82f6, #2563eb);"></div>
+                    </div>
+                    <div class="perf-metric-value">87%</div>
+                </div>
+
+                <div class="perf-metric">
+                    <div class="perf-metric-label">
+                        <span>Taux de détection entités</span>
+                        <span class="badge badge-warning">Moyen</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 78%; background: linear-gradient(90deg, #f59e0b, #d97706);"></div>
+                    </div>
+                    <div class="perf-metric-value">78%</div>
+                </div>
+
+                <div class="perf-metric">
+                    <div class="perf-metric-label">
+                        <span>Temps traitement NLP</span>
+                        <span class="badge badge-success">Rapide</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 15%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+                    </div>
+                    <div class="perf-metric-value">45ms</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Disponibilité du système -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">📡 Disponibilité & Uptime</h3>
+            </div>
+            <div style="padding: 24px;">
+                <div class="uptime-display">
+                    <div class="uptime-circle">
+                        <svg width="140" height="140" viewBox="0 0 140 140">
+                            <circle cx="70" cy="70" r="60" fill="none" stroke="#e5e7eb" stroke-width="12"/>
+                            <circle cx="70" cy="70" r="60" fill="none" stroke="url(#gradient-uptime)" stroke-width="12"
+                                    stroke-dasharray="376.99" stroke-dashoffset="7.54" 
+                                    stroke-linecap="round" transform="rotate(-90 70 70)"/>
+                            <defs>
+                                <linearGradient id="gradient-uptime" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" style="stop-color:#10b981"/>
+                                    <stop offset="100%" style="stop-color:#059669"/>
+                                </linearGradient>
+                            </defs>
+                        </svg>
+                        <div class="uptime-percentage">
+                            <div class="uptime-value">99.8%</div>
+                            <div class="uptime-label">Uptime</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 24px;">
+                    <div class="info-row">
+                        <span>Temps d'activité:</span>
+                        <strong>28 jours 14h 32min</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Dernière interruption:</span>
+                        <strong>Il y a 3 jours</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Incidents ce mois:</span>
+                        <strong>2 incidents mineurs</strong>
+                    </div>
+                    <div class="info-row">
+                        <span>Statut actuel:</span>
+                        <span class="badge badge-success">✓ Opérationnel</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Utilisation des ressources -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Utilisation des ressources</h3>
+            </div>
+            <div style="padding: 24px;">
+                <div class="resource-item">
+                    <div class="resource-header">
+                        <span class="resource-label">CPU</span>
+                        <span class="resource-value">42%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 42%; background: linear-gradient(90deg, #3b82f6, #2563eb);"></div>
+                    </div>
+                    <div class="resource-details">
+                        <small>4 cores @ 2.4 GHz</small>
+                    </div>
+                </div>
+
+                <div class="resource-item">
+                    <div class="resource-header">
+                        <span class="resource-label">Mémoire RAM</span>
+                        <span class="resource-value">1.2 GB / 2 GB</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 60%; background: linear-gradient(90deg, #f59e0b, #d97706);"></div>
+                    </div>
+                    <div class="resource-details">
+                        <small>40% disponible</small>
+                    </div>
+                </div>
+
+                <div class="resource-item">
+                    <div class="resource-header">
+                        <span class="resource-label">Stockage</span>
+                        <span class="resource-value">38 GB / 100 GB</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 38%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+                    </div>
+                    <div class="resource-details">
+                        <small>62 GB disponibles</small>
+                    </div>
+                </div>
+
+                <div class="resource-item">
+                    <div class="resource-header">
+                        <span class="resource-label">Base de données</span>
+                        <span class="resource-value">245 MB</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 25%; background: linear-gradient(90deg, #10b981, #059669);"></div>
+                    </div>
+                    <div class="resource-details">
+                        <small>~125,000 enregistrements</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Métriques API -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">🔌 Métriques API</h3>
+            </div>
+            <div style="padding: 24px;">
+                <div class="api-metric-grid">
+                    <div class="api-metric-card">
+                        <div class="api-metric-icon primary">📊</div>
+                        <div class="api-metric-value">1,245</div>
+                        <div class="api-metric-label">Requêtes/heure</div>
+                    </div>
+                    <div class="api-metric-card">
+                        <div class="api-metric-icon success">✓</div>
+                        <div class="api-metric-value">98.5%</div>
+                        <div class="api-metric-label">Taux de succès</div>
+                    </div>
+                    <div class="api-metric-card">
+                        <div class="api-metric-icon warning">⚡</div>
+                        <div class="api-metric-value">125ms</div>
+                        <div class="api-metric-label">Latence moyenne</div>
+                    </div>
+                    <div class="api-metric-card">
+                        <div class="api-metric-icon danger">❌</div>
+                        <div class="api-metric-value">18</div>
+                        <div class="api-metric-label">Erreurs/jour</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border-color);">
+                    <h4 style="font-size: 14px; font-weight: 600; margin-bottom: 12px; color: var(--text-primary);">
+                        Endpoints les plus utilisés
+                    </h4>
+                    <div class="endpoint-list">
+                        <div class="endpoint-item">
+                            <span class="endpoint-path">/api/chat</span>
+                            <span class="endpoint-count">45.2%</span>
+                        </div>
+                        <div class="endpoint-item">
+                            <span class="endpoint-path">/api/transactions</span>
+                            <span class="endpoint-count">28.7%</span>
+                        </div>
+                        <div class="endpoint-item">
+                            <span class="endpoint-path">/api/accounts</span>
+                            <span class="endpoint-count">15.3%</span>
+                        </div>
+                        <div class="endpoint-item">
+                            <span class="endpoint-path">/api/auth</span>
+                            <span class="endpoint-count">10.8%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Santé des services -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Santé des services</h3>
+            </div>
+            <div style="padding: 24px;">
+                <div class="service-status-list">
+                    <div class="service-status-item">
+                        <div class="service-info">
+                            <span class="service-indicator healthy"></span>
+                            <div>
+                                <div class="service-name">API REST</div>
+                                <div class="service-description">Service principal</div>
+                            </div>
+                        </div>
+                        <div class="service-health">
+                            <span class="badge badge-success">Opérationnel</span>
+                            <small>Latence: 45ms</small>
+                        </div>
+                    </div>
+
+                    <div class="service-status-item">
+                        <div class="service-info">
+                            <span class="service-indicator healthy"></span>
+                            <div>
+                                <div class="service-name">Base de données</div>
+                                <div class="service-description">PostgreSQL 18</div>
+                            </div>
+                        </div>
+                        <div class="service-health">
+                            <span class="badge badge-success">Opérationnel</span>
+                            <small>Connexions: 12/100</small>
+                        </div>
+                    </div>
+
+                    <div class="service-status-item">
+                        <div class="service-info">
+                            <span class="service-indicator warning"></span>
+                            <div>
+                                <div class="service-name">Moteur NLP</div>
+                                <div class="service-description">Traitement langage naturel</div>
+                            </div>
+                        </div>
+                        <div class="service-health">
+                            <span class="badge badge-warning">Ralenti</span>
+                            <small>Latence: 180ms</small>
+                        </div>
+                    </div>
+
+                    <div class="service-status-item">
+                        <div class="service-info">
+                            <span class="service-indicator healthy"></span>
+                            <div>
+                                <div class="service-name">Détection fraude</div>
+                                <div class="service-description">Système anti-fraude</div>
+                            </div>
+                        </div>
+                        <div class="service-health">
+                            <span class="badge badge-success">Opérationnel</span>
+                            <small>Dernière analyse: 2min</small>
+                        </div>
+                    </div>
+
+                    <div class="service-status-item">
+                        <div class="service-info">
+                            <span class="service-indicator healthy"></span>
+                            <div>
+                                <div class="service-name">Cache Redis</div>
+                                <div class="service-description">Système de cache</div>
+                            </div>
+                        </div>
+                        <div class="service-health">
+                            <span class="badge badge-success">Opérationnel</span>
+                            <small>Hit rate: 94%</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Historique des performances -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Tendances (7 derniers jours)</h3>
+            </div>
+            <div class="chart-container" style="height: 300px;">
+                <canvas id="performanceTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="card" style="margin-top: 24px;">
+        <div class="card-header">
+            <h3 class="card-title">🔧 Actions de maintenance</h3>
+        </div>
+        <div style="padding: 24px; display: flex; gap: 12px; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="clearCacheSystem()">
+                <img src="/static/images/trash-icon.png" alt="" style="width: 16px;">
+                Vider le cache
+            </button>
+            <button class="btn btn-secondary" onclick="restartServices()">
+                <img src="/static/images/refresh-icon.png" alt="" style="width: 16px;">
+                Redémarrer services
+            </button>
+            <button class="btn btn-secondary" onclick="optimizeDatabase()">
+                <img src="/static/images/database-icon.png" alt="" style="width: 16px;">
+                Optimiser BDD
+            </button>
+            <button class="btn btn-secondary" onclick="viewSystemLogs()">
+                <img src="/static/images/file-icon.png" alt="" style="width: 16px;">
+                Voir les logs
+            </button>
+            <button class="btn btn-danger" onclick="emergencyShutdown()">
+                <img src="/static/images/power-icon.png" alt="" style="width: 16px;">
+                Arrêt d'urgence
+            </button>
+        </div>
+    </div>
+</div>
+
+<style>
+
+            /* ============================================
+            STYLES PERFORMANCE TAB
+            ============================================ */
+
+            /* Métriques de performance */
+            .perf-metric {
+                margin-bottom: 24px;
+            }
+
+            .perf-metric:last-child {
+                margin-bottom: 0;
+            }
+
+            .perf-metric-label {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 8px;
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--text-primary);
+            }
+
+            .perf-metric-value {
+                font-size: 13px;
+                color: var(--text-secondary);
+                margin-top: 4px;
+            }
+
+            /* Barre de progression */
+            .progress-bar {
+                width: 100%;
+                height: 8px;
+                background: var(--bg-tertiary);
+                border-radius: 4px;
+                overflow: hidden;
+                margin: 8px 0;
+            }
+
+            .progress-fill {
+                height: 100%;
+                border-radius: 4px;
+                transition: width 0.6s ease;
+            }
+
+            /* Affichage uptime circulaire */
+            .uptime-display {
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 20px;
+            }
+
+            .uptime-circle {
+                position: relative;
+                width: 140px;
+                height: 140px;
+            }
+
+            .uptime-percentage {
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                text-align: center;
+            }
+
+            .uptime-value {
+                font-size: 28px;
+                font-weight: 700;
+                color: var(--text-primary);
+            }
+
+            .uptime-label {
+                font-size: 12px;
+                color: var(--text-secondary);
+                text-transform: uppercase;
+                letter-spacing: 1px;
+            }
+
+            /* Lignes d'information */
+            .info-row {
+                display: flex;
+                justify-content: space-between;
+                padding: 12px 0;
+                border-bottom: 1px solid var(--border-color);
+                font-size: 14px;
+            }
+
+            .info-row:last-child {
+                border-bottom: none;
+            }
+
+            .info-row span:first-child {
+                color: var(--text-secondary);
+            }
+
+            .info-row strong {
+                color: var(--text-primary);
+            }
+
+            /* Ressources système */
+            .resource-item {
+                margin-bottom: 24px;
+            }
+
+            .resource-item:last-child {
+                margin-bottom: 0;
+            }
+
+            .resource-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 8px;
+            }
+
+            .resource-label {
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--text-primary);
+            }
+
+            .resource-value {
+                font-size: 13px;
+                font-weight: 600;
+                color: var(--text-secondary);
+            }
+
+            .resource-details {
+                margin-top: 4px;
+            }
+
+            .resource-details small {
+                font-size: 12px;
+                color: var(--text-secondary);
+            }
+
+            /* Métriques API */
+            .api-metric-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+
+            .api-metric-card {
+                text-align: center;
+                padding: 16px;
+                background: var(--bg-tertiary);
+                border-radius: 8px;
+            }
+
+            .api-metric-icon {
+                font-size: 28px;
+                margin-bottom: 8px;
+            }
+
+            .api-metric-value {
+                font-size: 24px;
+                font-weight: 700;
+                color: var(--text-primary);
+                margin-bottom: 4px;
+            }
+
+            .api-metric-label {
+                font-size: 12px;
+                color: var(--text-secondary);
+            }
+
+            /* Endpoints */
+            .endpoint-list {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .endpoint-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 10px 12px;
+                background: var(--bg-tertiary);
+                border-radius: 6px;
+                font-size: 13px;
+            }
+
+            .endpoint-path {
+                font-family: 'Courier New', monospace;
+                color: var(--text-primary);
+                font-weight: 600;
+            }
+
+            .endpoint-count {
+                color: var(--text-secondary);
+                font-weight: 600;
+            }
+
+            /* Services */
+            .service-status-list {
+                display: flex;
+                flex-direction: column;
+                gap: 16px;
+            }
+
+            .service-status-item {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 16px;
+                background: var(--bg-tertiary);
+                border-radius: 8px;
+            }
+
+            .service-info {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+            }
+
+            .service-indicator {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+                flex-shrink: 0;
+            }
+
+            .service-indicator.healthy {
+                background: #10b981;
+                box-shadow: 0 0 8px rgba(16, 185, 129, 0.5);
+            }
+
+            .service-indicator.warning {
+                background: #f59e0b;
+                box-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+            }
+
+            .service-indicator.error {
+                background: #ef4444;
+                box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
+            }
+
+            .service-name {
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--text-primary);
+            }
+
+            .service-description {
+                font-size: 12px;
+                color: var(--text-secondary);
+            }
+
+            .service-health {
+                text-align: right;
+            }
+
+            .service-health small {
+                display: block;
+                margin-top: 4px;
+                font-size: 11px;
+                color: var(--text-secondary);
+            }
+
+            /* Responsive */
+            @media (max-width: 768px) {
+                .api-metric-grid {
+                    grid-template-columns: 1fr;
+                }
+                
+                .service-status-item {
+                    flex-direction: column;
+                    align-items: flex-start;
+                    gap: 12px;
+                }
+                
+                .service-health {
+                    text-align: left;
+                }
+            }
+            </style>
+        </main>
+    </div>
+
+    <!-- ==================== MODALS ==================== -->
+    
+    <!-- Modal Menu Utilisateur -->
+    <div class="modal" id="userModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Menu Administrateur</h3>
+                <button class="modal-close" onclick="closeModal('userModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <button class="btn btn-secondary" style="width: 100%; margin-bottom: 10px;">
+                    <img src="/static/images/user-icon.png" alt="" style="width: 16px;">
+                    Mon profil
+                </button>
+                <button class="btn btn-secondary" style="width: 100%; margin-bottom: 10px;">
+                    <img src="/static/images/settings-icon.png" alt="" style="width: 16px;">
+                    Paramètres
+                </button>
+                <button class="btn btn-danger" id="logout-btn" style="width: 100%;">
+                    <img src="/static/images/logout-icon.png" alt="" style="width: 16px;">
+                    Déconnexion
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Détails Client -->
+    <div class="modal" id="clientDetailModal">
+        <div class="modal-content" style="max-width: 900px;">
+            <div class="modal-header">
+                <h3>Détails du client</h3>
+                <button class="modal-close" onclick="closeModal('clientDetailModal')">×</button>
+            </div>
+            <div class="modal-body" id="clientDetailContent">
+                <div class="loading">Chargement...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Créer Compte -->
+    <div class="modal" id="createAccountModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Créer un nouveau compte</h3>
+                <button class="modal-close" onclick="closeModal('createAccountModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="createAccountForm">
+                    <div class="form-group">
+                        <label class="form-label">Client</label>
+                        <select class="form-control" id="account-client-id" required>
+                            <option value="">Sélectionner un client</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type de compte</label>
+                        <select class="form-control" id="account-type" required>
+                            <option value="courant">Courant</option>
+                            <option value="epargne">Épargne</option>
+                            <option value="business">Business</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Solde initial</label>
+                        <input type="number" class="form-control" id="account-balance" min="0" step="0.01" value="0">
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Créer le compte
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Créer Transaction -->
+    <div class="modal" id="createTransactionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Créer une transaction</h3>
+                <button class="modal-close" onclick="closeModal('createTransactionModal')">×</button>
+            </div>
+            <div class="modal-body">
+                <form id="createTransactionForm">
+                    <div class="form-group">
+                        <label class="form-label">N° de compte</label>
+                        <input type="text" class="form-control" id="transaction-account" required placeholder="Rechercher un compte...">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Type de transaction</label>
+                        <select class="form-control" id="transaction-type" required>
+                            <option value="depot">Dépôt</option>
+                            <option value="retrait">Retrait</option>
+                            <option value="ajustement_credit">Ajustement crédit</option>
+                            <option value="ajustement_debit">Ajustement débit</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Montant</label>
+                        <input type="number" class="form-control" id="transaction-amount" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" id="transaction-description" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Créer la transaction
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="/static/js/admin.js"></script>
+    <script src="/static/js/theme.js"></script>
+    <script src="/static/js/admin.js"></script>
+</body>
+</html>

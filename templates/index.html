@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Bancaire - Assistant Virtuel</title>
+    
+    <!-- Styles CSS -->
+    <link rel="stylesheet" href="/static/css/main.css">
+    <link rel="stylesheet" href="/static/css/feedback.css">
+    
+    <!-- Scripts JavaScript - ORDRE IMPORTANT -->
+    <script src="/static/js/theme.js" defer></script>
+    <script src="/static/js/feedback.js" defer></script>
+    <script src="/static/js/chat.js" defer></script>
+</head>
+<body>
+    <!-- Container principal avec layout 3 colonnes -->
+    <div class="app-container">
+        <!-- ============================================
+        SIDEBAR GAUCHE MODERNE
+        ============================================ -->
+        <aside class="left-sidebar" id="leftSidebar">
+            <!-- Header avec logo et toggle -->
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <img src="/static/images/logo.svg" alt="Logo" class="logo-img">
+                    <span class="logo-text">BankBot</span>
+                </div>
+                <button class="sidebar-toggle-btn" onclick="toggleLeftSidebar()" aria-label="Toggle sidebar">
+                    <img src="/static/images/menu-toggle.png" alt="Toggle" class="toggle-icon">
+                </button>
+            </div>
+
+            <!-- Navigation principale -->
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="/" class="nav-link active" data-page="home">
+                            <span class="nav-icon">
+                                <img src="/static/images/home-icon.png" alt="Accueil">
+                            </span>
+                            <span class="nav-text">Accueil</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="/dashboard" class="nav-link" data-page="dashboard">
+                            <span class="nav-icon">
+                                <img src="/static/images/dashboard-icon.png" alt="Dashboard">
+                            </span>
+                            <span class="nav-text">Tableau de bord</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="/transactions" class="nav-link" data-page="transactions">
+                            <span class="nav-icon">
+                                <img src="/static/images/transaction-list-icon.png" alt="Transactions">
+                            </span>
+                            <span class="nav-text">Transactions</span>
+                            <span class="nav-badge">12</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="/accounts" class="nav-link" data-page="accounts">
+                            <span class="nav-icon">
+                                <img src="/static/images/account-icon.png" alt="Comptes">
+                            </span>
+                            <span class="nav-text">Mes comptes</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="/cards" class="nav-link" data-page="cards">
+                            <span class="nav-icon">
+                                <img src="/static/images/card-icon.png" alt="Cartes">
+                            </span>
+                            <span class="nav-text">Mes cartes</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Séparateur -->
+                <div class="nav-divider"></div>
+
+                <!-- Section Services -->
+                <div class="nav-section-label">Services</div>
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="/transfer" class="nav-link" data-page="transfer">
+                            <span class="nav-icon">
+                                <img src="/static/images/transfer-icon.png" alt="Virement">
+                            </span>
+                            <span class="nav-text">Virement</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="/payment" class="nav-link" data-page="payment">
+                            <span class="nav-icon">
+                                <img src="/static/images/payment-icon.png" alt="Paiement">
+                            </span>
+                            <span class="nav-text">Paiement</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="/beneficiaries" class="nav-link" data-page="beneficiaries">
+                            <span class="nav-icon">
+                                <img src="/static/images/beneficiary-icon.png" alt="Bénéficiaires">
+                            </span>
+                            <span class="nav-text">Bénéficiaires</span>
+                        </a>
+                    </li>
+                </ul>
+
+                <!-- Séparateur -->
+                <div class="nav-divider"></div>
+
+                <!-- Section Sécurité -->
+                <div class="nav-section-label">Sécurité</div>
+                <ul class="nav-list">
+                    <li class="nav-item">
+                        <a href="/security" class="nav-link" data-page="security">
+                            <span class="nav-icon">
+                                <img src="/static/images/shield-icon.png" alt="Sécurité">
+                            </span>
+                            <span class="nav-text">Sécurité</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a href="/notifications" class="nav-link" data-page="notifications">
+                            <span class="nav-icon">
+                                <img src="/static/images/bell-icon.png" alt="Notifications">
+                            </span>
+                            <span class="nav-text">Notifications</span>
+                            <span class="nav-badge alert">3</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Footer avec profil utilisateur -->
+            <div class="sidebar-footer">
+                <div class="user-profile" onclick="toggleUserDropdown()">
+                    <img src="/static/images/user-avatar.png" alt="User" class="user-avatar">
+                    <div class="user-info">
+                        <span class="user-name" id="sidebarUserName">Utilisateur</span>
+                    </div>
+                    <img src="/static/images/chevron-down.png" alt="Menu" class="dropdown-icon">
+                </div>
+
+                <!-- Menu déroulant utilisateur -->
+                <div class="user-dropdown" id="userDropdown">
+                    <a href="/profile" class="dropdown-item">
+                        <img src="/static/images/user-icon.png" alt="Profil" class="dropdown-icon-img">
+                        <span>Mon profil</span>
+                    </a>
+                    <a href="/preferences" class="dropdown-item">
+                        <img src="/static/images/settings-icon.png" alt="Préférences" class="dropdown-icon-img">
+                        <span>Préférences</span>
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="#" onclick="logout(); return false;" class="dropdown-item logout">
+                        <img src="/static/images/logout-icon.png" alt="Déconnexion" class="dropdown-icon-img">
+                        <span>Déconnexion</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Overlay pour mobile -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebarMobile()"></div>
+
+        <!-- ============================================
+        COLONNE CENTRALE : CHAT
+        ============================================ -->
+        <div class="chat-section">
+            <div class="chat-container">
+                <!-- Header -->
+                <div class="chat-header">
+                    <div class="header-content">
+                        <h1>
+                            <img src="/static/images/chat-icon.png" alt="Chat" class="header-icon">
+                            Conversation
+                        </h1>
+                        <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">
+                            <img src="/static/images/menu-icon.png" alt="Menu" class="menu-icon">
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Actions rapides -->
+                <div class="quick-actions">
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Quel est mon solde ?')">
+                        <img src="/static/images/balance-icon.png" alt="Solde" class="action-icon">
+                        Mon solde
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Mes dernières transactions')">
+                        <img src="/static/images/transaction-icon.png" alt="Transactions" class="action-icon">
+                        Transactions
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Bloquer ma carte')">
+                        <img src="/static/images/lock-icon.png" alt="Bloquer" class="action-icon">
+                        Bloquer carte
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Signaler une fraude')">
+                        <img src="/static/images/warning-icon.png" alt="Fraude" class="action-icon">
+                        Fraude
+                    </button>
+                    <button class="quick-action-btn" onclick="sendQuickMessage('Parler à un conseiller')">
+                        <img src="/static/images/advisor-icon.png" alt="Conseiller" class="action-icon">
+                        Conseiller
+                    </button>
+                </div>
+
+                <!-- Messages d'erreur -->
+                <div class="error-message" id="errorMessage"></div>
+
+                <!-- Zone de messages -->
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot">
+                        <div class="message-avatar bot-avatar">
+                            <!-- Tête du robot animée -->
+                            <div class="mini-robot-head">
+                                <div class="mini-antenna"></div>
+                                <div class="mini-ears">
+                                    <div class="mini-ear left"></div>
+                                    <div class="mini-ear right"></div>
+                                </div>
+                                <div class="mini-face">
+                                    <div class="mini-eyes">
+                                        <div class="mini-eye"></div>
+                                        <div class="mini-eye"></div>
+                                    </div>
+                                    <div class="mini-mouth"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="message-content">
+                            Bonjour ! Je suis votre assistant bancaire virtuel. Comment puis-je vous aider aujourd'hui ?
+                            <div class="message-time" id="welcomeTime"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Indicateur de frappe -->
+                <div class="typing-indicator" id="typingIndicator">
+                    <div class="typing-dots">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <span class="typing-text">Le bot écrit...</span>
+                </div>
+
+                <!-- Zone de saisie -->
+                <div class="chat-input-container">
+                    <input 
+                        type="text" 
+                        class="chat-input" 
+                        id="chatInput" 
+                        placeholder="Tapez votre message..."
+                        autocomplete="off"
+                    >
+                    <button class="send-button" id="sendButton" disabled>
+                        <img src="/static/images/send-icon.png" alt="Envoyer" class="send-icon">
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================
+        COLONNE DROITE : PANNEAU LATÉRAL
+        ============================================ -->
+        <div class="sidebar" id="sidebar">
+            <!-- Robot animé -->
+            <div class="bot-avatar-container">
+                <div class="robot-container">
+                    <div class="cute-robot">
+                        <!-- Bulles de pensées -->
+                        <div class="thought-bubbles">
+                            <div class="thought-bubble">Solde</div>
+                            <div class="thought-bubble">Aide</div>
+                            <div class="thought-bubble">Banque</div>
+                            <div class="thought-bubble">Transaction</div>
+                            <div class="thought-bubble">Fraude</div>
+                            <div class="thought-bubble">Conseils</div>
+                        </div>
+                        
+                        <div class="robot-shadow"></div>
+                        
+                        <div class="robot-body-group">
+                            <div class="robot-head">
+                                <div class="robot-antenna"></div>
+                                
+                                <div class="robot-ears">
+                                    <div class="robot-ear left"></div>
+                                    <div class="robot-ear right"></div>
+                                </div>
+                                
+                                <div class="robot-face">
+                                    <div class="robot-eyes">
+                                        <div class="robot-eye"></div>
+                                        <div class="robot-eye"></div>
+                                    </div>
+                                    <div class="robot-mouth"></div>
+                                </div>
+                            </div>
+
+                            <div class="robot-body"></div>
+                            
+                            <div class="robot-arms">
+                                <div class="robot-arm left"></div>
+                                <div class="robot-arm right"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bot-info">
+                    <h2 class="bot-name">BankBot Assistant</h2>
+                    <div class="bot-status">
+                        <span class="status-dot online"></span>
+                        <span class="status-text">En ligne</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info utilisateur -->
+            <div class="user-info-card" id="userInfoCard">
+                <div class="user-avatar-small">
+                    <img src="/static/images/user-avatar.png" alt="User">
+                </div>
+                <div class="user-details">
+                    <div class="user-name" id="userName">Chargement...</div>
+                    <div class="user-email" id="userEmail">...</div>
+                </div>
+            </div>
+
+            <!-- Menu des options -->
+            <div class="sidebar-menu">
+                <!-- Thème avec menu déroulant -->
+                <div class="menu-item theme-toggle">
+                    <div class="menu-item-header" onclick="toggleThemePanel()">
+                        <img src="/static/images/theme-icon.png" alt="Thème" class="menu-icon-img">
+                        <span class="menu-label">Thème</span>
+                        <span class="menu-arrow">▼</span>
+                    </div>
+                    <div class="theme-panel" id="themePanel">
+                        <button class="theme-btn" onclick="setTheme('light')" data-theme="light">
+                            <img src="/static/images/sun-icon.png" alt="Clair" class="theme-icon-img">
+                            <span>Clair</span>
+                        </button>
+                        <button class="theme-btn" onclick="setTheme('dark')" data-theme="dark">
+                            <img src="/static/images/moon-icon.png" alt="Sombre" class="theme-icon-img">
+                            <span>Sombre</span>
+                        </button>
+                        <button class="theme-btn active" onclick="setTheme('auto')" data-theme="auto">
+                            <img src="/static/images/auto-icon.png" alt="Auto" class="theme-icon-img">
+                            <span>Auto</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Historique -->
+                <div class="menu-item" onclick="showHistory()">
+                    <img src="/static/images/history-icon.png" alt="Historique" class="menu-icon-img">
+                    <span class="menu-label">Historique</span>
+                    <span class="menu-badge" id="historyCount">0</span>
+                </div>
+
+                <!-- Paramètres -->
+                <div class="menu-item" onclick="showSettings()">
+                    <img src="/static/images/settings-icon.png" alt="Paramètres" class="menu-icon-img">
+                    <span class="menu-label">Paramètres</span>
+                </div>
+
+                <!-- Aide -->
+                <div class="menu-item" onclick="showHelp()">
+                    <img src="/static/images/help-icon.png" alt="Aide" class="menu-icon-img">
+                    <span class="menu-label">Aide</span>
+                </div>
+            </div>
+
+            <!-- Statistiques de session -->
+            <div class="session-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Messages</span>
+                    <span class="stat-value" id="messageCount">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Durée</span>
+                    <span class="stat-value" id="sessionDuration">0:00</span>
+                </div>
+            </div>
+
+            <!-- 🆕 BOUTON FEEDBACK -->
+            <button class="feedback-trigger-btn" onclick="openFeedbackModal()" title="Évaluer cette conversation">
+                <span class="feedback-icon">⭐</span>
+                <span class="feedback-text">Évaluer le chatbot</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ============================================
+    MODAL HISTORIQUE
+    ============================================ -->
+    <div class="modal" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>
+                    <img src="/static/images/history-icon.png" alt="Historique" class="modal-icon">
+                    Historique des conversations
+                </h2>
+                <button class="modal-close" onclick="closeModal('historyModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <div id="historyList">
+                    <p class="empty-state">Aucune conversation précédente</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================
+    🆕 MODAL FEEDBACK SESSION
+    ============================================ -->
+    <div class="modal" id="feedbackModal">
+        <div class="modal-content feedback-modal-content">
+            <div class="modal-header">
+                <h2>
+                    <span class="feedback-title-icon">⭐</span>
+                    Évaluez votre expérience
+                </h2>
+                <button class="modal-close" onclick="closeFeedbackModal()">✕</button>
+            </div>
+            <div class="modal-body">
+                <form id="feedbackForm" onsubmit="submitSessionFeedback(event)">
+                    <!-- Satisfaction globale -->
+                    <div class="feedback-section">
+                        <label class="feedback-label">
+                            Satisfaction globale
+                            <span class="required">*</span>
+                        </label>
+                        <div class="star-rating" data-field="satisfaction_globale">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" name="satisfaction_globale" id="satisfaction_globale" required>
+                    </div>
+
+                    <!-- Facilité d'utilisation -->
+                    <div class="feedback-section">
+                        <label class="feedback-label">
+                            Facilité d'utilisation
+                            <span class="required">*</span>
+                        </label>
+                        <div class="star-rating" data-field="facilite_utilisation">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" name="facilite_utilisation" id="facilite_utilisation" required>
+                    </div>
+
+                    <!-- Utilité -->
+                    <div class="feedback-section">
+                        <label class="feedback-label">
+                            Utilité du chatbot
+                            <span class="required">*</span>
+                        </label>
+                        <div class="star-rating" data-field="utilite">
+                            <span class="star" data-value="1">★</span>
+                            <span class="star" data-value="2">★</span>
+                            <span class="star" data-value="3">★</span>
+                            <span class="star" data-value="4">★</span>
+                            <span class="star" data-value="5">★</span>
+                        </div>
+                        <input type="hidden" name="utilite" id="utilite" required>
+                    </div>
+
+                    <!-- Commentaire -->
+                    <div class="feedback-section">
+                        <label class="feedback-label">
+                            Commentaire (optionnel)
+                        </label>
+                        <textarea 
+                            name="commentaire" 
+                            id="commentaire" 
+                            class="feedback-textarea"
+                            placeholder="Partagez votre expérience..."
+                            rows="3"
+                        ></textarea>
+                    </div>
+
+                    <!-- Suggestions -->
+                    <div class="feedback-section">
+                        <label class="feedback-label">
+                            Suggestions d'amélioration (optionnel)
+                        </label>
+                        <textarea 
+                            name="suggestions" 
+                            id="suggestions" 
+                            class="feedback-textarea"
+                            placeholder="Comment pouvons-nous améliorer le service ?"
+                            rows="3"
+                        ></textarea>
+                    </div>
+
+                    <!-- Boutons -->
+                    <div class="feedback-actions">
+                        <button type="button" class="btn btn-secondary" onclick="closeFeedbackModal()">
+                            Annuler
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="submitFeedbackBtn">
+                            <span class="btn-text">Envoyer</span>
+                            <span class="btn-loader" style="display: none;">⏳</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Message de succès -->
+                <div id="feedbackSuccessMessage" class="feedback-success" style="display: none;">
+                    <div class="success-icon">✓</div>
+                    <h3>Merci pour votre retour !</h3>
+                    <p>Votre évaluation nous aide à améliorer notre service.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

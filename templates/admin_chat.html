@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat Admin - {{ session.prenom }} {{ session.nom }}</title>
+    <link rel="stylesheet" href="/static/css/admin.css">
+    <style>
+        body { margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; }
+        
+        .chat-container { display: flex; height: 100vh; max-width: 1400px; margin: 0 auto; box-shadow: 0 0 40px rgba(0,0,0,0.1); }
+        
+        /* Sidebar client */
+        .client-sidebar { width: 320px; background: white; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; }
+        .client-header { padding: 24px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .client-avatar { width: 80px; height: 80px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px; }
+        .client-name { font-size: 20px; font-weight: 600; text-align: center; margin-bottom: 4px; }
+        .client-email { font-size: 13px; text-align: center; opacity: 0.9; }
+        .client-info { padding: 24px; flex: 1; overflow-y: auto; }
+        .info-section { margin-bottom: 24px; }
+        .info-section-title { font-size: 12px; font-weight: 600; text-transform: uppercase; color: #6b7280; margin-bottom: 12px; }
+        .info-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #f3f4f6; }
+        .info-label { font-size: 13px; color: #6b7280; }
+        .info-value { font-size: 13px; font-weight: 600; color: #111827; }
+        
+        /* Chat principal */
+        .chat-main { flex: 1; display: flex; flex-direction: column; background: white; }
+        .chat-header { padding: 20px 24px; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+        .status-indicator { width: 10px; height: 10px; border-radius: 50%; background: #10b981; animation: pulse 2s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .chat-title { font-size: 16px; font-weight: 600; color: #111827; }
+        .chat-subtitle { font-size: 13px; color: #6b7280; }
+        .action-btn { padding: 8px 16px; border: 1px solid #e5e7eb; background: white; border-radius: 8px; font-size: 13px; cursor: pointer; transition: all 0.2s; }
+        .action-btn.primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; }
+        
+        /* Messages */
+        .messages-container { flex: 1; overflow-y: auto; padding: 24px; background: #f9fafb; }
+        .message { display: flex; gap: 12px; margin-bottom: 20px; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .message.admin { flex-direction: row-reverse; }
+        .message-avatar { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+        .message.client .message-avatar { background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%); color: white; }
+        .message.admin .message-avatar { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        .message-content { max-width: 70%; }
+        .message-bubble { padding: 12px 16px; border-radius: 16px; font-size: 14px; line-height: 1.5; word-wrap: break-word; }
+        .message.client .message-bubble { background: white; border: 1px solid #e5e7eb; border-bottom-left-radius: 4px; }
+        .message.admin .message-bubble { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-bottom-right-radius: 4px; }
+        .message-time { font-size: 11px; color: #9ca3af; margin-top: 4px; padding: 0 4px; }
+        
+        /* Input */
+        .chat-input-area { padding: 20px 24px; background: white; border-top: 1px solid #e5e7eb; }
+        .quick-replies { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+        .quick-reply-btn { padding: 6px 12px; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 16px; font-size: 12px; cursor: pointer; }
+        .quick-reply-btn:hover { background: #667eea; color: white; border-color: #667eea; }
+        .input-container { display: flex; gap: 12px; align-items: flex-end; }
+        .input-wrapper { flex: 1; position: relative; }
+        .chat-input { width: 100%; padding: 12px 16px; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 14px; resize: none; font-family: inherit; min-height: 48px; max-height: 120px; }
+        .chat-input:focus { outline: none; border-color: #667eea; box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1); }
+        .send-btn { width: 48px; height: 48px; border: none; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .send-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4); }
+        
+        .status-badge { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; text-transform: uppercase; }
+        .status-badge.urgent { background: #fee2e2; color: #dc2626; }
+        .status-badge.high { background: #fef3c7; color: #d97706; }
+        .status-badge.normal { background: #dbeafe; color: #2563eb; }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Sidebar Client -->
+        <div class="client-sidebar">
+            <div class="client-header">
+                <div class="client-avatar">👤</div>
+                <div class="client-name">{{ session.prenom }} {{ session.nom }}</div>
+                <div class="client-email">{{ session.email }}</div>
+            </div>
+
+            <div class="client-info">
+                <div class="info-section">
+                    <div class="info-section-title">📋 Informations</div>
+                    <div class="info-item">
+                        <span class="info-label">ID Client</span>
+                        <span class="info-value">{{ session.client_id }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Téléphone</span>
+                        <span class="info-value">{{ session.telephone or 'N/A' }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Session ID</span>
+                        <span class="info-value">{{ session.session_id }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Statut</span>
+                        <span class="info-value">{{ session.statut }}</span>
+                    </div>
+                </div>
+
+                {% if session.escalation_id %}
+                <div class="info-section">
+                    <div class="info-section-title">⚠️ Escalade</div>
+                    <div class="info-item">
+                        <span class="info-label">ID</span>
+                        <span class="info-value">#{{ session.escalation_id }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Priorité</span>
+                        <span class="status-badge {{ 'urgent' if session.priorite == 'haute' else 'normal' }}">{{ session.priorite }}</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Motif</span>
+                        <span class="info-value" style="font-size: 11px;">{{ session.motif[:50] }}</span>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if comptes %}
+                <div class="info-section">
+                    <div class="info-section-title">💳 Comptes</div>
+                    {% for compte in comptes %}
+                    <div class="info-item">
+                        <span class="info-label">{{ compte.type_compte }}</span>
+                        <span class="info-value">{{ "{:,.0f}".format(compte.solde) }} {{ compte.devise }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Chat Principal -->
+        <div class="chat-main">
+            <div class="chat-header">
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <div class="status-indicator"></div>
+                    <div>
+                        <div class="chat-title">Conversation avec {{ session.prenom }} {{ session.nom }}</div>
+                        <div class="chat-subtitle">Session #{{ session.session_id }} - {{ session.statut }}</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    {% if session.escalation_id %}
+                    <button class="action-btn" onclick="resolveEscalation({{ session.escalation_id }})">✓ Résoudre</button>
+                    {% endif %}
+                    <button class="action-btn primary" onclick="closeChat()">Fermer</button>
+                </div>
+            </div>
+
+            <div class="messages-container" id="messagesContainer">
+                <!-- Messages chargés par JS -->
+            </div>
+
+            <div class="chat-input-area">
+                <div class="quick-replies">
+                    <button class="quick-reply-btn" onclick="sendQuick('Bonjour, je suis votre conseiller. Comment puis-je vous aider ?')">👋 Salutation</button>
+                    <button class="quick-reply-btn" onclick="sendQuick('Je vérifie cela pour vous...')">🔍 Vérification</button>
+                    <button class="quick-reply-btn" onclick="sendQuick('Votre demande a été traitée avec succès.')">✓ Confirmé</button>
+                </div>
+
+                <div class="input-container">
+                    <div class="input-wrapper">
+                        <textarea id="messageInput" class="chat-input" placeholder="Tapez votre message..." rows="1" onkeydown="handleKey(event)"></textarea>
+                    </div>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SESSION_ID = {{ session.session_id }};
+        const ESCALATION_ID = {{ session.escalation_id or 'null' }};
+        let lastMessageId = 0;
+        let pollingInterval = null;
+
+        window.onload = function() {
+            loadHistory();
+            startPolling();
+            autoResize();
+        };
+
+        async function loadHistory() {
+            try {
+                const res = await fetch(`/admin/sessions/${SESSION_ID}/messages`);
+                const data = await res.json();
+                
+                if (data.success) {
+                    const container = document.getElementById('messagesContainer');
+                    container.innerHTML = '';
+                    
+                    data.data.forEach(msg => {
+                        displayMessage(msg);
+                        if (msg.message_id > lastMessageId) lastMessageId = msg.message_id;
+                    });
+                    
+                    scrollToBottom();
+                }
+            } catch (e) {
+                console.error('Erreur:', e);
+            }
+        }
+
+        function startPolling() {
+            pollingInterval = setInterval(async () => {
+                try {
+                    const res = await fetch('/admin/messages/new', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            session_id: SESSION_ID,
+                            after_message_id: lastMessageId
+                        })
+                    });
+                    
+                    const data = await res.json();
+                    if (data.success && data.messages) {
+                        data.messages.forEach(msg => {
+                            displayMessage(msg);
+                            lastMessageId = msg.message_id;
+                        });
+                    }
+                } catch (e) {
+                    console.error('Polling error:', e);
+                }
+            }, 2000);
+        }
+
+        function displayMessage(msg) {
+            const container = document.getElementById('messagesContainer');
+            const isAdmin = msg.source === 'admin';
+            const div = document.createElement('div');
+            div.className = `message ${isAdmin ? 'admin' : 'client'}`;
+            
+            const avatar = isAdmin ? '👨‍💼' : '👤';
+            const text = (msg.message_texte || msg.contenu || '').replace(/\n/g, '<br>');
+            const time = formatTime(msg.date_message);
+            
+            div.innerHTML = `
+                <div class="message-avatar">${avatar}</div>
+                <div class="message-content">
+                    <div class="message-bubble">${text}</div>
+                    <div class="message-time">${time}</div>
+                </div>
+            `;
+            
+            container.appendChild(div);
+            scrollToBottom();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            const btn = document.getElementById('sendBtn');
+            btn.disabled = true;
+            
+            try {
+                const res = await fetch('/admin/send-message', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: SESSION_ID,
+                        message: message
+                    })
+                });
+                
+                const data = await res.json();
+                if (data.success) {
+                    displayMessage({
+                        message_texte: message,
+                        source: 'admin',
+                        date_message: new Date().toISOString()
+                    });
+                    input.value = '';
+                    input.style.height = 'auto';
+                } else {
+                    alert('Erreur: ' + data.error);
+                }
+            } catch (e) {
+                console.error('Erreur:', e);
+                alert('Erreur de connexion');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function sendQuick(text) {
+            document.getElementById('messageInput').value = text;
+            document.getElementById('messageInput').focus();
+        }
+
+        async function resolveEscalation(id) {
+            if (!confirm('Marquer cette escalade comme résolue ?')) return;
+            
+            const notes = prompt('Notes de résolution (optionnel):');
+            
+            try {
+                const res = await fetch(`/admin/escalations/${id}/resolve`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ notes: notes || '' })
+                });
+                
+                const data = await res.json();
+                if (data.success) {
+                    alert('✅ Escalade résolue');
+                    location.reload();
+                } else {
+                    alert('Erreur: ' + data.error);
+                }
+            } catch (e) {
+                alert('Erreur de connexion');
+            }
+        }
+
+        function closeChat() {
+            if (confirm('Fermer ce chat ?')) {
+                clearInterval(pollingInterval);
+                window.close();
+            }
+        }
+
+        function handleKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function autoResize() {
+            const input = document.getElementById('messageInput');
+            input.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+            });
+        }
+
+        function scrollToBottom() {
+            const container = document.getElementById('messagesContainer');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function formatTime(date) {
+            if (!date) return new Date().toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+            return new Date(date).toLocaleTimeString('fr-FR', {hour: '2-digit', minute: '2-digit'});
+        }
+    </script>
+</body>
+</html>
